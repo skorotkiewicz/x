@@ -1,0 +1,153 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #05070f;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #cfe0ff;
+  user-select: none;
+}
+
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* decoherence vignette */
+body::after {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 0 rgba(255, 77, 109, 0);
+  transition: box-shadow 0.25s;
+}
+body.deco::after { box-shadow: inset 0 0 140px 40px rgba(255, 77, 109, 0.45); }
+
+/* ---------- title screen ---------- */
+#title {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(10, 16, 34, 0.88), rgba(4, 6, 14, 0.97));
+  cursor: pointer;
+}
+#title.hidden { display: none; }
+.titleCard { max-width: 620px; text-align: center; padding: 40px; }
+.titleCard h1 {
+  font-size: 72px; letter-spacing: 14px;
+  background: linear-gradient(90deg, #22d3ee, #b48cff, #ff2bd6);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.titleCard .sub { color: #b48cff; letter-spacing: 4px; margin-bottom: 22px; }
+.titleCard p { line-height: 1.55; margin-bottom: 16px; color: #a9bde8; }
+.titleCard .small { font-size: 12px; opacity: 0.65; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: center; margin: 18px 0; color: #9db8ff; }
+.cta { color: #3dffa0; font-weight: 700; letter-spacing: 3px; animation: pulse 1.4s infinite; }
+@keyframes pulse { 50% { opacity: 0.45; } }
+
+/* ---------- HUD ---------- */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+#hud .panel {
+  position: absolute;
+  background: rgba(6, 10, 22, 0.72);
+  border: 1px solid rgba(120, 150, 255, 0.22);
+  border-radius: 12px;
+  padding: 10px 14px;
+  backdrop-filter: blur(4px);
+}
+#statePanel { top: 14px; left: 14px; width: 228px; }
+.blochRow { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.blochRow canvas { flex: 0 0 auto; }
+.tag { font-size: 10px; letter-spacing: 2px; color: #7f95c9; }
+.tag.you { color: #22d3ee; }
+.tag.twin { color: #b48cff; }
+.stateLabel { font-size: 15px; font-weight: 600; }
+#etaRow.dimmed { opacity: 0.35; }
+.etaBar {
+  position: relative;
+  height: 8px; margin: 5px 0 3px;
+  background: rgba(120, 150, 255, 0.15);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.etaBar .threshold {
+  position: absolute; left: 70.7%; top: 0; bottom: 0; width: 2px;
+  background: #fff; opacity: 0.7; z-index: 2;
+}
+#etaFill { height: 100%; width: 0; background: #3dffa0; transition: width 0.15s; }
+
+#statsPanel { top: 14px; right: 14px; text-align: right; pointer-events: auto; }
+#stats div { font-size: 12px; color: #7f95c9; margin-bottom: 2px; }
+#stats .num { color: #fff; font-size: 15px; font-weight: 700; }
+#aboutBtn {
+  margin-top: 6px; background: none; border: 1px solid rgba(120, 150, 255, 0.4);
+  color: #9db8ff; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 11px;
+}
+#aboutBtn:hover { background: rgba(120, 150, 255, 0.15); }
+
+/* dial widget */
+#dialBox {
+  position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+  background: rgba(6, 10, 22, 0.8);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  border-radius: 14px;
+  padding: 8px 16px 10px;
+  text-align: center;
+}
+#dialText { font-size: 14px; margin-top: 2px; }
+#dialText .good { color: #3dffa0; }
+#dialText .ok { color: #ffb020; }
+#dialText .bad { color: #ff4d6d; }
+.hintKeys { font-size: 11px; color: #7f95c9; margin-top: 3px; letter-spacing: 1px; }
+
+#prompt {
+  position: absolute; bottom: 200px; left: 50%; transform: translateX(-50%);
+  font-size: 17px; background: rgba(6, 10, 22, 0.8);
+  border: 1px solid rgba(45, 212, 191, 0.5);
+  padding: 8px 18px; border-radius: 10px;
+}
+#toast {
+  position: absolute; top: 130px; left: 50%; transform: translateX(-50%);
+  font-size: 15px; background: rgba(6, 10, 22, 0.85);
+  border: 1px solid rgba(120, 150, 255, 0.35);
+  padding: 9px 20px; border-radius: 10px;
+  max-width: 560px; text-align: center;
+}
+.hidden { display: none !important; }
+
+/* ---------- overlays ---------- */
+.overlay {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(3, 5, 12, 0.78);
+  pointer-events: auto;
+}
+.sheet {
+  max-width: 640px; max-height: 86vh; overflow-y: auto;
+  background: rgba(8, 13, 28, 0.97);
+  border: 1px solid rgba(120, 150, 255, 0.3);
+  border-radius: 16px;
+  padding: 28px 34px;
+}
+.sheet h1 { color: #3dffa0; letter-spacing: 4px; margin-bottom: 12px; }
+.sheet h2 { color: #2dd4bf; margin-bottom: 12px; }
+.sheet p, .sheet li { line-height: 1.5; color: #a9bde8; font-size: 14px; }
+.sheet ul { padding-left: 20px; margin-bottom: 14px; }
+.sheet li { margin-bottom: 8px; }
+.sheet .small { font-size: 13px; margin-bottom: 12px; }
+.sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; margin: 12px 0; }
+.sliders label { font-size: 13px; color: #9db8ff; display: flex; align-items: center; gap: 8px; }
+.sliders input { flex: 1; accent-color: #22d3ee; }
+.sliders span { width: 42px; text-align: right; color: #fff; }
+.btnRow { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+.btn {
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  color: #22d3ee; padding: 8px 16px; border-radius: 9px;
+  cursor: pointer; font-size: 12px; letter-spacing: 1px; font-weight: 600;
+}
+.btn:hover { background: rgba(34, 211, 238, 0.25); }
+#chshLog { max-height: 160px; overflow-y: auto; font-size: 13px; margin-top: 10px; }
+#chshLog div { padding: 4px 0; border-bottom: 1px solid rgba(120, 150, 255, 0.12); }
+#chshLog .good { color: #3dffa0; }
+#chshTheory { color: #ffb020; margin-top: 8px; }
+.grid { display: grid; grid-template-columns: auto auto; gap: 6px 26px; margin: 18px 0; font-size: 15px; }
+.grid .num { text-align: right; font-weight: 700; color: #fff; }
+.grid .total { font-size: 19px; color: #3dffa0; border-top: 1px solid rgba(120,150,255,0.25); padding-top: 8px; }

@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17251f">
+  <title>Quantum Quarry — A Spooky Merge Puzzle</title>
+  <style>
+    :root {
+      --ink: #17251f;
+      --muted: #65726a;
+      --paper: #f3f0e4;
+      --cream: #e9e5d7;
+      --moss: #334a3d;
+      --night: #17251f;
+      --lime: #d9f27c;
+      --aqua: #77dfd1;
+      --violet: #8c75c8;
+      --coral: #e37965;
+      --line: rgba(23, 37, 31, 0.16);
+      --shadow: 7px 7px 0 #17251f;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html { min-width: 320px; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(23,37,31,.035) 1px, transparent 1px),
+        linear-gradient(rgba(23,37,31,.035) 1px, transparent 1px),
+        radial-gradient(circle at 12% 15%, rgba(119,223,209,.22), transparent 24rem),
+        radial-gradient(circle at 88% 85%, rgba(217,242,124,.22), transparent 27rem),
+        var(--paper);
+      background-size: 24px 24px, 24px 24px, auto, auto, auto;
+      font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    button { font: inherit; }
+
+    button:focus-visible,
+    #board:focus-visible {
+      outline: 4px solid var(--aqua);
+      outline-offset: 4px;
+    }
+
+    .topbar {
+      width: min(1180px, calc(100% - 40px));
+      min-height: 76px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: .78rem;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .brand-cubes {
+      position: relative;
+      width: 48px;
+      height: 26px;
+    }
+
+    .brand-cubes::before,
+    .brand-cubes::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--ink);
+      background: var(--aqua);
+      box-shadow: inset -3px -3px 0 rgba(23,37,31,.18);
+    }
+
+    .brand-cubes::before { left: 0; }
+    .brand-cubes::after { right: 0; background: var(--lime); }
+
+    .brand-link {
+      position: absolute;
+      z-index: 2;
+      top: 12px;
+      left: 17px;
+      width: 14px;
+      border-top: 2px dashed var(--ink);
+    }
+
+    .top-note {
+      color: var(--muted);
+      font-size: .66rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: clamp(34px, 6vw, 76px) 0 46px;
+      display: grid;
+      grid-template-columns: minmax(270px, .78fr) minmax(500px, 1.15fr);
+      gap: clamp(36px, 7vw, 92px);
+      align-items: center;
+    }
+
+    .eyebrow {
+      width: fit-content;
+      margin: 0 0 20px;
+      padding: 7px 10px;
+      border: 2px solid var(--ink);
+      background: var(--lime);
+      box-shadow: 3px 3px 0 var(--ink);
+      font-size: .64rem;
+      font-weight: 950;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      transform: rotate(-1deg);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(4.3rem, 8vw, 7.2rem);
+      font-weight: 900;
+      line-height: .77;
+      letter-spacing: -.055em;
+      text-transform: uppercase;
+    }
+
+    h1 span {
+      display: inline-block;
+      margin-top: .2em;
+      color: var(--paper);
+      -webkit-text-stroke: 2px var(--ink);
+      text-shadow: 4px 4px 0 var(--aqua), 7px 7px 0 var(--ink);
+    }
+
+    .intro {
+      max-width: 440px;
+      margin: 32px 0 26px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 1.02rem;
+      font-weight: 650;
+      line-height: 1.65;
+    }
+
+    .steps {
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+      list-style: none;
+    }
+
+    .steps li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: .76rem;
+      font-weight: 900;
+      letter-spacing: .02em;
+    }
+
+    .step {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 2px solid var(--ink);
+      background: var(--cream);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .link-demo {
+      max-width: 420px;
+      margin-top: 27px;
+      padding: 15px 17px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 13px;
+      align-items: center;
+      border: 2px solid var(--ink);
+      background: rgba(255,255,255,.42);
+      box-shadow: 4px 4px 0 rgba(23,37,31,.16);
+    }
+
+    .demo-icon {
+      display: flex;
+      align-items: center;
+    }
+
+    .demo-block {
+      display: grid;
+      width: 37px;
+      height: 37px;
+      place-items: center;
+      border: 2px solid var(--ink);
+      background: var(--aqua);
+      box-shadow: inset -4px -4px 0 rgba(23,37,31,.18);
+      font-weight: 950;
+    }
+
+    .demo-block:last-child { background: var(--violet); color: white; }
+
+    .demo-wave {
+      width: 30px;
+      border-top: 3px dotted var(--coral);
+    }
+
+    .link-demo strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: .68rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .link-demo p {
+      margin: 0;
+      color: var(--muted);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: .75rem;
+      line-height: 1.45;
+    }
+
+    .game {
+      min-width: 0;
+      border: 3px solid var(--ink);
+      background: var(--night);
+      box-shadow: var(--shadow);
+    }
+
+    .game-head {
+      min-height: 82px;
+      padding: 13px 15px 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: var(--paper);
+      border-bottom: 2px solid rgba(255,255,255,.13);
+    }
+
+    .game-id small {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--aqua);
+      font-size: .55rem;
+      font-weight: 900;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .game-id strong {
+      display: block;
+      font-size: .82rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .head-right {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .stat {
+      min-width: 72px;
+      padding: 7px 9px;
+      color: var(--paper);
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      text-align: right;
+    }
+
+    .stat span {
+      display: block;
+      margin-bottom: 2px;
+      color: rgba(255,255,255,.48);
+      font-size: .48rem;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .stat strong {
+      font-size: .9rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .icon-button {
+      width: 42px;
+      min-height: 42px;
+      color: var(--paper);
+      border: 1px solid rgba(255,255,255,.24);
+      background: transparent;
+      cursor: pointer;
+      font-size: .75rem;
+      font-weight: 950;
+    }
+
+    .icon-button:hover { color: var(--ink); background: var(--aqua); }
+
+    .playfield { padding: clamp(10px, 2vw, 16px); }
+
+    #board {
+      --pad: 13px;
+      --gap: 10px;
+      --cell-cut: 7.5px;
+      --gap-quarter: 2.5px;
+      --gap-half: 5px;
+      --gap-three-quarters: 7.5px;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,.12);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.035) 25%, transparent 25%) 0 0 / 16px 16px,
+        #263a31;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .cells,
+    #tiles,
+    #entangleLink {
+      position: absolute;
+      inset: var(--pad);
+    }
+
+    .cells {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--gap);
+    }
+
+    .cell {
+      border: 1px solid rgba(255,255,255,.07);
+      background: rgba(6,17,12,.28);
+      box-shadow: inset 3px 3px 0 rgba(0,0,0,.12);
+    }
+
+    #entangleLink {
+      z-index: 1;
+      width: calc(100% - var(--pad) - var(--pad));
+      height: calc(100% - var(--pad) - var(--pad));
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .link-glow,
+    .link-beam {
+      fill: none;
+      stroke-linecap: square;
+    }
+
+    .link-glow {
+      stroke: rgba(119,223,209,.24);
+      stroke-width: 5;
+    }
+
+    .link-beam {
+      stroke: var(--aqua);
+      stroke-width: 1.25;
+      stroke-dasharray: 2.4 2.4;
+      animation: beam 1.2s linear infinite;
+    }
+
+    #tiles { z-index: 2; }
+
+    .tile {
+      position: absolute;
+      width: calc(25% - var(--cell-cut));
+      height: calc(25% - var(--cell-cut));
+      display: grid;
+      place-items: center;
+      color: var(--tile-ink, var(--ink));
+      border: 2px solid rgba(10,20,15,.52);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.16) 0 12%, transparent 12% 88%, rgba(0,0,0,.12) 88%),
+        var(--tile, #dce4cd);
+      box-shadow:
+        inset 0 5px 0 rgba(255,255,255,.19),
+        inset 0 -6px 0 rgba(0,0,0,.13),
+        3px 3px 0 rgba(5,13,9,.38);
+      transition: left 145ms ease, top 145ms ease;
+      will-change: left, top;
+    }
+
+    .tile::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      opacity: .24;
+      background:
+        linear-gradient(90deg, currentColor 2px, transparent 2px) 0 0 / 17px 17px,
+        linear-gradient(currentColor 2px, transparent 2px) 8px 8px / 19px 19px;
+      clip-path: polygon(0 0, 42% 0, 42% 18%, 76% 18%, 76% 58%, 100% 58%, 100% 100%, 56% 100%, 56% 80%, 20% 80%, 20% 48%, 0 48%);
+    }
+
+    .tile[data-col="0"] { left: 0; }
+    .tile[data-col="1"] { left: calc(25% + var(--gap-quarter)); }
+    .tile[data-col="2"] { left: calc(50% + var(--gap-half)); }
+    .tile[data-col="3"] { left: calc(75% + var(--gap-three-quarters)); }
+    .tile[data-row="0"] { top: 0; }
+    .tile[data-row="1"] { top: calc(25% + var(--gap-quarter)); }
+    .tile[data-row="2"] { top: calc(50% + var(--gap-half)); }
+    .tile[data-row="3"] { top: calc(75% + var(--gap-three-quarters)); }
+
+    .tile.entangled {
+      outline: 2px dashed var(--aqua);
+      outline-offset: -6px;
+      box-shadow:
+        inset 0 5px 0 rgba(255,255,255,.19),
+        inset 0 -6px 0 rgba(0,0,0,.13),
+        0 0 0 3px rgba(119,223,209,.24),
+        0 0 22px rgba(119,223,209,.42);
+    }
+
+    .tile.pop { animation: pop 210ms ease-out; }
+    .tile.boost { animation: spooky 460ms ease-out; }
+
+    .tile-copy {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      justify-items: center;
+      gap: 3px;
+      text-shadow: 0 1px rgba(255,255,255,.16);
+    }
+
+    .tile-value {
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(1.65rem, 5vw, 3.05rem);
+      line-height: .9;
+      letter-spacing: -.035em;
+    }
+
+    .tile-name {
+      font-size: clamp(.42rem, 1.1vw, .6rem);
+      font-weight: 950;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .pair-mark {
+      position: absolute;
+      z-index: 3;
+      top: 7px;
+      right: 7px;
+      display: grid;
+      width: 22px;
+      height: 22px;
+      place-items: center;
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      background: var(--aqua);
+      box-shadow: 2px 2px 0 rgba(23,37,31,.55);
+      font-family: Arial, sans-serif;
+      font-size: .9rem;
+      font-weight: 900;
+    }
+
+    .cover {
+      position: absolute;
+      z-index: 10;
+      inset: 0;
+      padding: 20px;
+      display: grid;
+      place-items: center;
+      background: rgba(16,31,24,.88);
+      backdrop-filter: blur(5px);
+    }
+
+    .cover-card {
+      width: min(390px, 100%);
+      padding: clamp(20px, 5vw, 31px);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 7px 7px 0 var(--aqua), 10px 10px 0 var(--ink);
+      text-align: center;
+    }
+
+    .cover-tag {
+      display: inline-block;
+      margin-bottom: 11px;
+      padding: 5px 8px;
+      color: white;
+      background: var(--violet);
+      font-size: .55rem;
+      font-weight: 950;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .cover h2 {
+      margin: 0 0 10px;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(2rem, 6vw, 3rem);
+      line-height: .95;
+      letter-spacing: -.035em;
+      text-transform: uppercase;
+    }
+
+    .cover p {
+      margin: 0 auto 18px;
+      max-width: 310px;
+      color: #46554d;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: .83rem;
+      font-weight: 620;
+      line-height: 1.5;
+    }
+
+    .cover-example {
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .cover-cube {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      border: 2px solid var(--ink);
+      background: var(--aqua);
+      box-shadow: inset -5px -5px 0 rgba(23,37,31,.18);
+      font-size: 1.15rem;
+      font-weight: 950;
+    }
+
+    .cover-cube:last-child { color: white; background: var(--violet); }
+    .infinity { color: var(--coral); font-family: Arial, sans-serif; font-size: 1.45rem; font-weight: 900; }
+
+    .primary {
+      min-height: 48px;
+      padding: 12px 20px;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      background: var(--lime);
+      box-shadow: 4px 4px 0 var(--ink);
+      cursor: pointer;
+      font-size: .7rem;
+      font-weight: 950;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .primary:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--ink); }
+    .primary:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+
+    .cover-hint {
+      display: block;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: .55rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    .end-score {
+      margin: 0 0 18px;
+      font-family: Impact, sans-serif;
+      font-size: 1.9rem;
+    }
+
+    .status {
+      min-height: 41px;
+      padding: 11px 3px 5px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: rgba(255,255,255,.68);
+      font-size: .61rem;
+      font-weight: 850;
+      letter-spacing: .03em;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      background: var(--lime);
+      box-shadow: 0 0 10px rgba(217,242,124,.7);
+    }
+
+    .status[data-tone="spooky"] { color: var(--aqua); }
+    .status[data-tone="full"] { color: #ff9b84; }
+    .status[data-tone="spooky"] .status-dot { background: var(--aqua); }
+    .status[data-tone="full"] .status-dot { background: var(--coral); }
+
+    .controls {
+      min-height: 86px;
+      padding: 13px 16px 15px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      border-top: 2px solid rgba(255,255,255,.12);
+      background: #101d17;
+    }
+
+    .control-copy strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--paper);
+      font-size: .67rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .control-copy span {
+      color: rgba(255,255,255,.43);
+      font-size: .54rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 40px);
+      grid-template-rows: repeat(2, 38px);
+      gap: 5px;
+      grid-template-areas:
+        ". up ."
+        "left down right";
+    }
+
+    .move {
+      color: var(--paper);
+      border: 1px solid rgba(255,255,255,.22);
+      background: #263a31;
+      cursor: pointer;
+      font-family: Arial, sans-serif;
+      font-size: 1.05rem;
+      font-weight: 900;
+    }
+
+    .move:hover { color: var(--ink); background: var(--lime); }
+    .move[data-direction="up"] { grid-area: up; }
+    .move[data-direction="left"] { grid-area: left; }
+    .move[data-direction="down"] { grid-area: down; }
+    .move[data-direction="right"] { grid-area: right; }
+
+    footer {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 0 0 24px;
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      color: var(--muted);
+      font-size: .55rem;
+      font-weight: 800;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+
+    @keyframes beam { to { stroke-dashoffset: -9.6; } }
+    @keyframes pop { 0% { transform: scale(.55); opacity: .3; } 75% { transform: scale(1.08); } }
+    @keyframes spooky {
+      0%, 100% { filter: brightness(1); }
+      45% { filter: brightness(1.45); transform: scale(1.1); box-shadow: 0 0 32px var(--aqua); }
+    }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; align-items: start; }
+      .copy {
+        display: grid;
+        grid-template-columns: .8fr 1fr;
+        column-gap: 42px;
+        align-items: end;
+      }
+      .eyebrow, h1 { grid-column: 1; }
+      .intro, .steps, .link-demo { grid-column: 2; }
+      .intro { grid-row: 1 / span 2; align-self: end; margin-top: 0; }
+      h1 { font-size: clamp(4.6rem, 13vw, 7rem); }
+      .game { width: min(650px, 100%); margin: 0 auto; }
+    }
+
+    @media (max-width: 620px) {
+      .topbar, main, footer { width: min(100% - 24px, 1180px); }
+      .topbar { min-height: 64px; }
+      .top-note { display: none; }
+      main { padding-top: 30px; gap: 32px; }
+      .copy { display: block; }
+      h1 { font-size: clamp(4.2rem, 22vw, 6rem); }
+      .intro { margin: 28px 0 22px; }
+      .link-demo { max-width: none; }
+      .game { box-shadow: 5px 5px 0 var(--ink); }
+      .game-head { padding: 10px; }
+      .game-id strong { font-size: .68rem; }
+      .stat { min-width: 59px; padding: 6px; }
+      .stat:nth-child(2) { display: none; }
+      .playfield { padding: 8px; }
+      #board {
+        --pad: 8px;
+        --gap: 7px;
+        --cell-cut: 5.25px;
+        --gap-quarter: 1.75px;
+        --gap-half: 3.5px;
+        --gap-three-quarters: 5.25px;
+      }
+      .pair-mark { top: 5px; right: 5px; width: 18px; height: 18px; font-size: .75rem; }
+      .cover { padding: 12px; }
+      .cover-card { padding: 20px 14px; box-shadow: 5px 5px 0 var(--aqua), 8px 8px 0 var(--ink); }
+      .controls { padding: 11px 10px 13px; }
+      .control-copy span { display: none; }
+      footer { display: none; }
+    }
+
+    @media (max-width: 390px) {
+      .tile-name { display: none; }
+      .tile-value { font-size: clamp(1.45rem, 11vw, 2.2rem); }
+      .dpad { grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(2, 35px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-cubes" aria-hidden="true"><span class="brand-link"></span></span>
+      <span>Quantum Quarry</span>
+    </div>
+    <div class="top-note">No clock · no lives · just one more move</div>
+  </header>
+
+  <main>
+    <section class="copy" aria-labelledby="title">
+      <p class="eyebrow">A calm block puzzle for every age</p>
+      <h1 id="title">Quantum<br><span>Quarry</span></h1>
+      <p class="intro">Slide a tiny universe of blocks. Matching matter fuses into something rarer—and entangled twins share the surprise, even from opposite corners.</p>
+      <ol class="steps" aria-label="How to play">
+        <li><span class="step">01</span> Slide every block in one direction.</li>
+        <li><span class="step">02</span> Match equal numbers to fuse them.</li>
+        <li><span class="step">03</span> Merge a linked block; its twin upgrades too.</li>
+      </ol>
+      <aside class="link-demo">
+        <div class="demo-icon" aria-hidden="true"><span class="demo-block">4</span><span class="demo-wave"></span><span class="demo-block">8</span></div>
+        <div><strong>Spooky action</strong><p>The ∞ blocks are a pair. Upgrade either one and the distant twin instantly doubles.</p></div>
+      </aside>
+    </section>
+
+    <section class="game" aria-label="Quantum Quarry game">
+      <header class="game-head">
+        <div class="game-id"><small>Experiment Q-17</small><strong>Pocket block chamber</strong></div>
+        <div class="head-right">
+          <div class="stat"><span>Score</span><strong id="score">0</strong></div>
+          <div class="stat"><span>Best</span><strong id="best">0</strong></div>
+          <div class="stat"><span>Block</span><strong id="highest">2</strong></div>
+          <button class="icon-button" id="helpButton" type="button" aria-label="Show how to play">?</button>
+          <button class="icon-button" id="newButton" type="button" aria-label="Start a new quarry">↻</button>
+        </div>
+      </header>
+
+      <div class="playfield">
+        <div id="board" tabindex="0" aria-label="Quantum Quarry board">
+          <div class="cells" aria-hidden="true"></div>
+          <svg id="entangleLink" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" hidden>
+            <path class="link-glow"></path>
+            <path class="link-beam"></path>
+          </svg>
+          <div id="tiles" aria-hidden="true"></div>
+
+          <div class="cover" id="tutorial">
+            <div class="cover-card">
+              <span class="cover-tag">How to play</span>
+              <h2>Build the quantum core</h2>
+              <p>Swipe or use the arrows. Equal blocks merge once per move. When an ∞ block merges, its linked twin doubles too.</p>
+              <div class="cover-example" aria-hidden="true"><span class="cover-cube">2</span><span class="infinity">∞</span><span class="cover-cube">4</span></div>
+              <button class="primary" id="beginButton" type="button">Enter the quarry</button>
+              <span class="cover-hint">Take as long as you like—there is no timer.</span>
+            </div>
+          </div>
+
+          <div class="cover" id="gameOver" hidden>
+            <div class="cover-card">
+              <span class="cover-tag">Quarry complete</span>
+              <h2>Beautiful universe</h2>
+              <p id="endMessage">Every space is full, but every block you made is yours.</p>
+              <div class="end-score" id="endScore">0 points</div>
+              <button class="primary" id="againButton" type="button">Build another</button>
+            </div>
+          </div>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="statusText">Take your time. The quarry is waiting.</span></div>
+      </div>
+
+      <div class="controls">
+        <div class="control-copy"><strong>Move the whole quarry</strong><span>Arrow keys · WASD · swipe · or tap</span></div>
+        <div class="dpad" aria-label="Move controls">
+          <button class="move" type="button" data-direction="up" aria-label="Move up">↑</button>
+          <button class="move" type="button" data-direction="left" aria-label="Move left">←</button>
+          <button class="move" type="button" data-direction="down" aria-label="Move down">↓</button>
+          <button class="move" type="button" data-direction="right" aria-label="Move right">→</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>A tiny game about connected things</span><span>Progress stays in this browser</span></footer>
+
+  <script>
+    const SIZE = 4;
+    const MOVE_MS = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150;
+    const LOOKS = {
+      2: ["#dce6cf", "#17251f", "dust"],
+      4: ["#b9c9a9", "#17251f", "moss"],
+      8: ["#d39b68", "#17251f", "copper"],
+      16: ["#a78ccc", "#17251f", "amethyst"],
+      32: ["#d76d5d", "#17251f", "redstone"],
+      64: ["#68d0c6", "#17251f", "diamond"],
+      128: ["#53605a", "#ffffff", "obsidian"],
+      256: ["#735bb0", "#ffffff", "portal"],
+      512: ["#e4b94f", "#17251f", "starlight"],
+      1024: ["#5598d0", "#ffffff", "atom"],
+      2048: ["#d9f27c", "#17251f", "q-core"]
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const ui = {
+      board: $("board"), cells: document.querySelector(".cells"), tiles: $("tiles"),
+      link: $("entangleLink"), score: $("score"), best: $("best"), highest: $("highest"),
+      tutorial: $("tutorial"), gameOver: $("gameOver"), status: $("status"),
+      statusText: $("statusText"), endScore: $("endScore"), endMessage: $("endMessage")
+    };
+
+    let board = [];
+    let score = 0;
+    let best = readBest();
+    let moves = 0;
+    let tileSerial = 0;
+    let pairSerial = 0;
+    let nextLinkAt = 3;
+    let locked = false;
+    let ended = false;
+    let coreFound = false;
+    let moveTimer;
+    let endTimer;
+    let pointerStart;
+
+    function readBest() {
+      try { return Number(localStorage.getItem("quantum-quarry-best")) || 0; }
+      catch { return 0; }
+    }
+
+    function saveBest() {
+      try { localStorage.setItem("quantum-quarry-best", String(best)); }
+      catch { /* The puzzle still works when storage is unavailable. */ }
+    }
+
+    function setStatus(message, tone = "") {
+      ui.statusText.textContent = message;
+      ui.status.dataset.tone = tone;
+    }
+
+    function setPosition(element, index) {
+      element.dataset.col = index % SIZE;
+      element.dataset.row = Math.floor(index / SIZE);
+    }
+
+    function tileLook(value) {
+      if (LOOKS[value]) return LOOKS[value];
+      return ["#23352e", "#ffffff", value >= 2048 ? "q-core+" : "matter"];
+    }
+
+    function render(effects = {}) {
+      const pop = effects.pop || new Set();
+      const boost = effects.boost || new Set();
+      const fragment = document.createDocumentFragment();
+
+      board.forEach((tile, index) => {
+        if (!tile) return;
+        const [fill, ink, name] = tileLook(tile.value);
+        const element = document.createElement("div");
+        element.className = "tile";
+        if (tile.pair) element.classList.add("entangled");
+        if (pop.has(tile.id)) element.classList.add("pop");
+        if (boost.has(tile.id)) element.classList.add("boost");
+        element.dataset.id = tile.id;
+        element.style.setProperty("--tile", fill);
+        element.style.setProperty("--tile-ink", ink);
+        setPosition(element, index);
+
+        const copy = document.createElement("span");
+        copy.className = "tile-copy";
+        const value = document.createElement("strong");
+        value.className = "tile-value";
+        value.textContent = tile.value;
+        const label = document.createElement("small");
+        label.className = "tile-name";
+        label.textContent = name;
+        copy.append(value, label);
+        element.append(copy);
+
+        if (tile.pair) {
+          const mark = document.createElement("span");
+          mark.className = "pair-mark";
+          mark.textContent = "∞";
+          element.append(mark);
+        }
+        fragment.append(element);
+      });
+
+      ui.tiles.replaceChildren(fragment);
+      renderLink();
+      const highest = Math.max(2, ...board.filter(Boolean).map((tile) => tile.value));
+      ui.score.textContent = score;
+      ui.best.textContent = best;
+      ui.highest.textContent = highest;
+
+      const counts = new Map();
+      board.filter(Boolean).forEach((tile) => counts.set(tile.value, (counts.get(tile.value) || 0) + 1));
+      const summary = [...counts].sort((a, b) => a[0] - b[0]).map(([value, count]) => `${count} block${count > 1 ? "s" : ""} of ${value}`).join(", ");
+      const linked = board.filter((tile) => tile && tile.pair);
+      ui.board.setAttribute("aria-label", `Quantum Quarry board: ${summary || "empty"}.${linked.length ? ` Entangled blocks are ${linked[0].value} and ${linked[1].value}.` : ""}`);
+    }
+
+    function renderLink() {
+      const linked = board.map((tile, index) => tile && tile.pair ? index : -1).filter((index) => index >= 0);
+      if (linked.length !== 2) {
+        ui.link.hidden = true;
+        return;
+      }
+      const point = (index) => ({ x: (index % SIZE + .5) * 25, y: (Math.floor(index / SIZE) + .5) * 25 });
+      const a = point(linked[0]);
+      const b = point(linked[1]);
+      const bend = Math.max(5, Math.min(14, (Math.abs(a.x - b.x) + Math.abs(a.y - b.y)) / 5));
+      const path = `M ${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${(a.y + b.y) / 2 - bend} ${b.x} ${b.y}`;
+      ui.link.querySelectorAll("path").forEach((line) => line.setAttribute("d", path));
+      ui.link.hidden = false;
+    }
+
+    function spawnTile(value = Math.random() < .9 ? 2 : 4) {
+      const empty = board.map((tile, index) => tile ? -1 : index).filter((index) => index >= 0);
+      if (!empty.length) return null;
+      const index = empty[Math.floor(Math.random() * empty.length)];
+      const tile = { id: ++tileSerial, value, pair: null };
+      board[index] = tile;
+      return tile.id;
+    }
+
+    function entanglePair() {
+      const candidates = board.map((tile, index) => tile ? { tile, index } : null).filter(Boolean);
+      if (candidates.length < 2 || candidates.some(({ tile }) => tile.pair)) return false;
+
+      const first = candidates[Math.floor(Math.random() * candidates.length)];
+      const different = candidates.filter(({ tile }) => tile.id !== first.tile.id && tile.value !== first.tile.value);
+      const pool = different.length ? different : candidates.filter(({ tile }) => tile.id !== first.tile.id);
+      const distance = ({ index }) => Math.abs(index % SIZE - first.index % SIZE) + Math.abs(Math.floor(index / SIZE) - Math.floor(first.index / SIZE));
+      pool.sort((a, b) => distance(b) - distance(a));
+      const second = pool[0];
+      const pair = ++pairSerial;
+      board = board.map((tile, index) => index === first.index || index === second.index ? { ...tile, pair } : tile);
+      return true;
+    }
+
+    function linesFor(direction) {
+      return Array.from({ length: SIZE }, (_, line) => Array.from({ length: SIZE }, (_, step) => {
+        if (direction === "left") return line * SIZE + step;
+        if (direction === "right") return line * SIZE + (SIZE - 1 - step);
+        if (direction === "up") return step * SIZE + line;
+        return (SIZE - 1 - step) * SIZE + line;
+      }));
+    }
+
+    function planMove(source, direction) {
+      const next = Array(SIZE * SIZE).fill(null);
+      const travel = [];
+      const triggers = new Set();
+      const mergedIds = [];
+      const boostedIds = [];
+      let gain = 0;
+      let spookyGain = 0;
+      let changed = false;
+
+      linesFor(direction).forEach((line) => {
+        const items = line.flatMap((index) => source[index] ? [{ tile: source[index], from: index }] : []);
+        let destinationIndex = 0;
+        for (let i = 0; i < items.length; i += 1) {
+          const first = items[i];
+          const second = items[i + 1];
+          const destination = line[destinationIndex++];
+
+          if (second && first.tile.value === second.tile.value) {
+            const value = first.tile.value * 2;
+            const merged = { id: ++tileSerial, value, pair: null };
+            next[destination] = merged;
+            travel.push({ id: first.tile.id, to: destination }, { id: second.tile.id, to: destination });
+            if (first.tile.pair) triggers.add(first.tile.pair);
+            if (second.tile.pair) triggers.add(second.tile.pair);
+            mergedIds.push(merged.id);
+            gain += value;
+            changed = true;
+            i += 1;
+          } else {
+            next[destination] = { ...first.tile };
+            travel.push({ id: first.tile.id, to: destination });
+            if (first.from !== destination) changed = true;
+          }
+        }
+      });
+
+      triggers.forEach((pair) => {
+        const twins = next.map((tile, index) => tile && tile.pair === pair ? index : -1).filter((index) => index >= 0);
+        if (twins.length === 1) {
+          const index = twins[0];
+          const value = next[index].value * 2;
+          boostedIds.push(next[index].id);
+          next[index] = { ...next[index], value, pair: null };
+          gain += value;
+          spookyGain += value;
+        } else {
+          twins.forEach((index) => { next[index] = { ...next[index], pair: null }; });
+        }
+      });
+
+      return { board: next, travel, changed, gain, spookyGain, mergedIds, boostedIds, triggered: triggers.size > 0 };
+    }
+
+    function animateTravel(travel) {
+      travel.forEach(({ id, to }) => {
+        const element = ui.tiles.querySelector(`[data-id="${id}"]`);
+        if (element) setPosition(element, to);
+      });
+    }
+
+    function canMove() {
+      if (board.some((tile) => !tile)) return true;
+      for (let row = 0; row < SIZE; row += 1) {
+        for (let col = 0; col < SIZE; col += 1) {
+          const index = row * SIZE + col;
+          if (col < SIZE - 1 && board[index].value === board[index + 1].value) return true;
+          if (row < SIZE - 1 && board[index].value === board[index + SIZE].value) return true;
+        }
+      }
+      return false;
+    }
+
+    function move(direction) {
+      if (locked || ended || !ui.tutorial.hidden || !ui.gameOver.hidden) return;
+      const plan = planMove(board, direction);
+      if (!plan.changed) {
+        setStatus("Nothing can travel that way. Try another edge.");
+        return;
+      }
+
+      locked = true;
+      animateTravel(plan.travel);
+      clearTimeout(moveTimer);
+      moveTimer = setTimeout(() => {
+        board = plan.board;
+        score += plan.gain;
+        moves += 1;
+        if (score > best) { best = score; saveBest(); }
+        if (plan.triggered) nextLinkAt = moves + 3;
+
+        const spawned = spawnTile();
+        let newPair = false;
+        if (!board.some((tile) => tile && tile.pair) && moves >= nextLinkAt) newPair = entanglePair();
+
+        const pop = new Set([...plan.mergedIds, spawned].filter(Boolean));
+        render({ pop, boost: new Set(plan.boostedIds) });
+        const highest = Math.max(...board.filter(Boolean).map((tile) => tile.value));
+
+        if (highest >= 2048 && !coreFound) {
+          coreFound = true;
+          setStatus("Quantum Core forged! The quarry can keep growing.", "spooky");
+        } else if (plan.spookyGain) {
+          setStatus(`Spooky action! The distant twin doubled · +${plan.spookyGain}`, "spooky");
+        } else if (newPair) {
+          setStatus("A new distant pair is entangled. Look for the ∞ marks.", "spooky");
+        } else if (plan.gain) {
+          setStatus(`Matter fused · +${plan.gain}`);
+        } else {
+          setStatus("The whole quarry shifted. Your move.");
+        }
+
+        locked = false;
+        if (!canMove()) {
+          ended = true;
+          setStatus("The quarry is full. What a universe you built.", "full");
+          endTimer = setTimeout(showGameOver, 450);
+        }
+      }, MOVE_MS);
+    }
+
+    function showGameOver() {
+      const highest = Math.max(...board.filter(Boolean).map((tile) => tile.value));
+      ui.endScore.textContent = `${score} points · ${highest} block`;
+      ui.endMessage.textContent = highest >= 2048
+        ? "You forged a Quantum Core and filled the chamber. That is a remarkable little universe."
+        : "Every space is full, but every block you discovered is yours.";
+      ui.gameOver.hidden = false;
+    }
+
+    function newGame(showTutorial = false) {
+      clearTimeout(moveTimer);
+      clearTimeout(endTimer);
+      board = Array(SIZE * SIZE).fill(null);
+      score = 0;
+      moves = 0;
+      nextLinkAt = 3;
+      locked = false;
+      ended = false;
+      coreFound = false;
+      ui.gameOver.hidden = true;
+      ui.tutorial.hidden = !showTutorial;
+      const born = [spawnTile(2), spawnTile(2), spawnTile(4)];
+      entanglePair();
+      render({ pop: new Set(born) });
+      setStatus(showTutorial ? "Take your time. The quarry is waiting." : "A fresh universe. Slide anywhere to begin.");
+    }
+
+    function runRuleChecks() {
+      const serial = tileSerial;
+      const row = Array(SIZE * SIZE).fill(null);
+      [2, 2, 2, 2].forEach((value, index) => { row[index] = { id: index + 1, value, pair: null }; });
+      const merged = planMove(row, "left");
+      if (merged.board[0].value !== 4 || merged.board[1].value !== 4 || merged.gain !== 8) throw new Error("Merge rule check failed");
+
+      const linked = Array(SIZE * SIZE).fill(null);
+      linked[0] = { id: 20, value: 2, pair: 1 };
+      linked[1] = { id: 21, value: 2, pair: null };
+      linked[15] = { id: 22, value: 8, pair: 1 };
+      const spooky = planMove(linked, "left");
+      if (spooky.board[0].value !== 4 || spooky.board[12].value !== 16 || spooky.spookyGain !== 16) throw new Error("Entanglement rule check failed");
+      tileSerial = serial;
+    }
+
+    document.querySelectorAll(".move").forEach((button) => button.addEventListener("click", () => move(button.dataset.direction)));
+    $("beginButton").addEventListener("click", () => { ui.tutorial.hidden = true; setStatus("Slide the quarry. Matching blocks will fuse."); ui.board.focus(); });
+    $("againButton").addEventListener("click", () => newGame(false));
+    $("newButton").addEventListener("click", () => newGame(false));
+    $("helpButton").addEventListener("click", () => { if (!locked) ui.tutorial.hidden = false; });
+
+    document.addEventListener("keydown", (event) => {
+      const directions = { ArrowUp: "up", w: "up", W: "up", ArrowLeft: "left", a: "left", A: "left", ArrowDown: "down", s: "down", S: "down", ArrowRight: "right", d: "right", D: "right" };
+      if (directions[event.key]) {
+        event.preventDefault();
+        move(directions[event.key]);
+      } else if (event.key === "Enter" && !ui.tutorial.hidden) {
+        event.preventDefault();
+        $("beginButton").click();
+      } else if (event.key === "Enter" && !ui.gameOver.hidden) {
+        event.preventDefault();
+        $("againButton").click();
+      }
+    });
+
+    ui.board.addEventListener("pointerdown", (event) => { pointerStart = { x: event.clientX, y: event.clientY }; });
+    ui.board.addEventListener("pointerup", (event) => {
+      if (!pointerStart) return;
+      const x = event.clientX - pointerStart.x;
+      const y = event.clientY - pointerStart.y;
+      pointerStart = null;
+      if (Math.max(Math.abs(x), Math.abs(y)) < 28) return;
+      move(Math.abs(x) > Math.abs(y) ? (x > 0 ? "right" : "left") : (y > 0 ? "down" : "up"));
+    });
+    ui.board.addEventListener("pointercancel", () => { pointerStart = null; });
+
+    ui.cells.replaceChildren(...Array.from({ length: SIZE * SIZE }, () => Object.assign(document.createElement("span"), { className: "cell" })));
+    runRuleChecks();
+    newGame(true);
+  </script>
+</body>
+</html>

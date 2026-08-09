@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BELL RUN — an entangled marble odyssey</title>
+    <link rel="stylesheet" href="./index.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="title">
+      <div class="titleCard">
+        <h1>BELL&nbsp;RUN</h1>
+        <p class="sub">an entangled marble odyssey</p>
+        <p>
+          You are a <b>qubit</b>. Measurement gates collapse you by the Born rule.
+          Entanglement stations bind you to a ghost twin with correlations no
+          classical physics allows. Decoherence wants to destroy that bond.
+          Roll to the <b>Bell Core</b>.
+        </p>
+        <div class="controls">
+          <span><b>WASD</b> roll</span><span><b>SPACE</b> jump</span>
+          <span><b>Q/E</b> measurement basis</span><span><b>F</b> CHSH lab</span>
+          <span><b>drag</b> orbit camera</span>
+        </div>
+        <p class="small">every probability in this game is computed from actual quantum mechanics — no metaphors</p>
+        <p class="cta">CLICK TO START</p>
+      </div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

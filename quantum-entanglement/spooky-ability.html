@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a12">
+  <title>Spooky Ability — A Bell-Test Arcade Game</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #090910;
+      --paper: #f2efe6;
+      --muted: #9995a8;
+      --panel: rgba(18, 17, 31, .88);
+      --line: rgba(242, 239, 230, .16);
+      --alice: #72f1c8;
+      --bob: #ffbe5c;
+      --danger: #ff5c78;
+      --violet: #aa8cff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--paper);
+      background:
+        radial-gradient(circle at 50% -20%, rgba(170, 140, 255, .22), transparent 38rem),
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+        var(--ink);
+      background-size: auto, 32px 32px, 32px 32px, auto;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .topbar {
+      width: min(1400px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 20px 0 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-mark {
+      width: 42px;
+      aspect-ratio: 1;
+      position: relative;
+      border: 1px solid var(--paper);
+      border-radius: 50%;
+    }
+    .brand-mark::before, .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 7px -6px;
+      border: 1px solid var(--violet);
+      border-radius: 50%;
+      transform: rotate(45deg);
+    }
+    .brand-mark::after { transform: rotate(-45deg); }
+    .eyebrow {
+      margin: 0 0 2px;
+      color: var(--violet);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(25px, 4vw, 43px);
+      font-weight: 900;
+      letter-spacing: .025em;
+      line-height: .9;
+      text-transform: uppercase;
+    }
+    h1 span { color: var(--alice); }
+
+    .top-actions { display: flex; gap: 8px; }
+    .icon-button, .text-button, .step, .primary {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.045);
+      cursor: pointer;
+      transition: border-color .16s, background .16s, transform .16s;
+    }
+    .icon-button:hover, .text-button:hover, .step:hover { border-color: var(--paper); background: rgba(255,255,255,.09); }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+    .icon-button { width: 42px; height: 42px; font-weight: 900; }
+    .text-button { min-height: 42px; padding: 0 14px; font-size: 11px; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; }
+
+    .game-shell {
+      width: min(1400px, calc(100% - 32px));
+      margin: 16px auto 22px;
+      display: grid;
+      grid-template-columns: 220px minmax(470px, 1fr) 250px;
+      gap: 12px;
+    }
+
+    .panel, .arena {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: 0 18px 50px rgba(0,0,0,.28);
+    }
+    .panel { padding: 18px; }
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .panel-title b { color: var(--paper); font-size: 12px; }
+
+    .mission-copy { margin: 0 0 18px; font-size: 13px; line-height: 1.55; color: #c7c3d0; }
+    .mission-copy strong { color: var(--paper); }
+
+    .truth-table { display: grid; gap: 7px; }
+    .truth-row {
+      display: grid;
+      grid-template-columns: 36px 12px 36px 1fr;
+      align-items: center;
+      gap: 5px;
+      min-height: 39px;
+      padding: 0 10px;
+      border-left: 2px solid var(--alice);
+      background: rgba(114, 241, 200, .07);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .truth-row:last-child { border-color: var(--danger); background: rgba(255, 92, 120, .08); }
+    .truth-row span:last-child { text-align: right; letter-spacing: .08em; }
+    .truth-row:last-child span:last-child { color: var(--danger); }
+
+    .drift-card {
+      margin-top: 20px;
+      padding: 13px;
+      border: 1px dashed rgba(255,190,92,.42);
+      background: rgba(255,190,92,.055);
+    }
+    .drift-label { display: flex; justify-content: space-between; color: var(--bob); font-size: 10px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+    .drift-value { margin: 7px 0 2px; font-size: 31px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .drift-help { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+
+    .controls {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+    kbd {
+      min-width: 21px;
+      display: inline-block;
+      padding: 1px 5px;
+      border: 1px solid var(--line);
+      border-bottom-color: rgba(255,255,255,.35);
+      color: var(--paper);
+      background: #0d0c16;
+      font: 900 10px/1.5 inherit;
+      text-align: center;
+    }
+
+    .arena { min-width: 0; position: relative; overflow: hidden; }
+    .field {
+      min-height: 238px;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 116px 1fr;
+      align-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at center, rgba(170, 140, 255, .16), transparent 38%),
+        linear-gradient(90deg, rgba(114,241,200,.045), transparent 30%, transparent 70%, rgba(255,190,92,.045));
+    }
+    .field::before {
+      content: "";
+      position: absolute;
+      left: 8%; right: 8%; top: 50%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--alice), var(--violet), var(--bob), transparent);
+      opacity: .42;
+    }
+    .field::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(circle, rgba(255,255,255,.5) 1px, transparent 1px);
+      background-size: 71px 67px;
+      opacity: .15;
+    }
+    .station {
+      z-index: 2;
+      width: min(150px, 72%);
+      min-height: 102px;
+      justify-self: center;
+      display: grid;
+      place-items: center;
+      position: relative;
+      border: 1px solid var(--line);
+      background: rgba(9,9,16,.86);
+      transition: border-color .15s, box-shadow .15s, transform .15s;
+    }
+    .station.active.alice { border-color: var(--alice); box-shadow: 0 0 32px rgba(114,241,200,.2); }
+    .station.active.bob { border-color: var(--bob); box-shadow: 0 0 32px rgba(255,190,92,.2); }
+    .station small { position: absolute; top: 9px; left: 10px; color: var(--muted); font-size: 9px; font-weight: 900; letter-spacing: .13em; }
+    .station-output { font-family: Impact, sans-serif; font-size: 48px; line-height: 1; }
+    .alice .station-output { color: var(--alice); }
+    .bob .station-output { color: var(--bob); }
+    .station-question { position: absolute; bottom: 8px; color: var(--muted); font-size: 10px; font-weight: 800; }
+
+    .source-wrap { z-index: 3; display: grid; justify-items: center; gap: 11px; }
+    .source {
+      width: 76px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      position: relative;
+      border: 1px solid rgba(170,140,255,.7);
+      border-radius: 50%;
+      background: radial-gradient(circle, #f4efff 0 5%, #aa8cff 7%, #32245d 19%, #0c0b14 57%);
+      box-shadow: 0 0 38px rgba(170,140,255,.34), inset 0 0 20px rgba(170,140,255,.25);
+    }
+    .source::before, .source::after {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      border: 1px solid rgba(170,140,255,.28);
+      border-radius: 50%;
+      animation: orbit 5s linear infinite;
+      clip-path: polygon(0 0, 55% 0, 55% 100%, 0 100%);
+    }
+    .source::after { inset: -22px; animation-direction: reverse; animation-duration: 8s; }
+    .source.pulse { animation: source-pulse .42s ease-out; }
+    .source-label { font-size: 9px; font-weight: 900; letter-spacing: .12em; color: var(--muted); }
+
+    .photon {
+      z-index: 5;
+      width: 12px;
+      height: 12px;
+      display: none;
+      position: absolute;
+      left: 50%; top: 50%;
+      margin: -6px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .photon.a { background: white; box-shadow: 0 0 16px 6px var(--alice); }
+    .photon.b { background: white; box-shadow: 0 0 16px 6px var(--bob); }
+
+    .event-strip {
+      min-height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 18px;
+      border-bottom: 1px solid var(--line);
+      color: #c7c3d0;
+      background: rgba(0,0,0,.22);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .1em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .event-strip.win { color: var(--alice); }
+    .event-strip.loss { color: var(--danger); }
+    .event-strip.alert { color: var(--bob); background: rgba(255,190,92,.08); }
+
+    .dial-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .analyzer {
+      min-width: 0;
+      padding: 15px 12px 13px;
+      position: relative;
+      border-right: 1px solid var(--line);
+      background: rgba(255,255,255,.018);
+      cursor: pointer;
+      transition: background .15s, box-shadow .15s;
+    }
+    .analyzer:last-child { border-right: 0; }
+    .analyzer.selected { background: rgba(170,140,255,.09); box-shadow: inset 0 3px var(--violet); }
+    .analyzer.active.alice-card { background: rgba(114,241,200,.08); }
+    .analyzer.active.bob-card { background: rgba(255,190,92,.08); }
+    .dial-head { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; }
+    .dial-name { font-size: 13px; font-weight: 1000; }
+    .alice-card .dial-name { color: var(--alice); }
+    .bob-card .dial-name { color: var(--bob); }
+    .keycap { color: var(--muted); font-size: 9px; font-weight: 900; }
+
+    .dial-face {
+      width: 66px;
+      aspect-ratio: 1;
+      margin: 11px auto 9px;
+      position: relative;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50%;
+      background: repeating-conic-gradient(from -1deg, rgba(255,255,255,.36) 0 1deg, transparent 1deg 15deg);
+    }
+    .dial-face::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #0e0d18; border: 1px solid rgba(255,255,255,.08); }
+    .axis {
+      z-index: 2;
+      width: 2px;
+      height: 54px;
+      position: absolute;
+      left: calc(50% - 1px); top: 6px;
+      transform: rotate(var(--angle));
+      background: linear-gradient(var(--paper) 0 45%, transparent 45% 55%, var(--paper) 55%);
+      box-shadow: 0 0 7px rgba(255,255,255,.5);
+      transition: transform .1s;
+    }
+    .alice-card .axis { background: linear-gradient(var(--alice) 0 45%, transparent 45% 55%, var(--alice) 55%); }
+    .bob-card .axis { background: linear-gradient(var(--bob) 0 45%, transparent 45% 55%, var(--bob) 55%); }
+
+    input[type="range"] {
+      width: 100%; height: 18px; margin: 0;
+      appearance: none;
+      background: transparent;
+      cursor: ew-resize;
+    }
+    input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: rgba(255,255,255,.17); }
+    input[type="range"]::-moz-range-track { height: 3px; background: rgba(255,255,255,.17); }
+    input[type="range"]::-webkit-slider-thumb { width: 13px; height: 13px; margin-top: -5px; appearance: none; border: 0; border-radius: 50%; background: var(--paper); }
+    input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: var(--paper); }
+    .angle-row { margin-top: 5px; display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .step { width: 25px; height: 24px; padding: 0; }
+    .angle-value { min-width: 48px; text-align: center; font-size: 11px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .effective { height: 13px; margin-top: 5px; color: var(--muted); font-size: 9px; text-align: center; }
+
+    .metric { padding: 13px 0; border-top: 1px solid var(--line); }
+    .metric:first-of-type { border-top: 0; padding-top: 0; }
+    .metric-label { display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--muted); font-size: 9px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+    .metric-value { font-size: 36px; font-weight: 1000; line-height: 1; font-variant-numeric: tabular-nums; }
+    .metric-value small { color: var(--muted); font-size: 12px; }
+    .forecast { color: var(--violet); }
+    .score { color: var(--paper); }
+    .meter { height: 7px; margin-top: 9px; position: relative; background: rgba(255,255,255,.09); overflow: visible; }
+    .meter::after { content: "CLASSICAL"; position: absolute; left: 75%; top: 9px; color: var(--muted); font-size: 7px; font-weight: 900; transform: translateX(-50%); }
+    .meter-mark { width: 1px; height: 13px; position: absolute; left: 75%; top: -3px; background: var(--paper); opacity: .55; }
+    .meter-fill { width: 0; height: 100%; background: linear-gradient(90deg, var(--danger), var(--violet), var(--alice)); transition: width .18s; }
+
+    .round-counter { display: flex; align-items: baseline; gap: 7px; }
+    .round-counter b { font-size: 25px; }
+    .round-counter span { color: var(--muted); font-size: 11px; }
+    .history { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 10px; }
+    .pip { aspect-ratio: 1; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.02); }
+    .pip.win { border-color: rgba(114,241,200,.55); background: var(--alice); }
+    .pip.loss { border-color: rgba(255,92,120,.6); background: var(--danger); }
+    .combo { color: var(--bob); }
+
+    .pair-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; }
+    .pair-stat { padding: 8px; background: rgba(255,255,255,.035); color: var(--muted); font-size: 9px; }
+    .pair-stat b { display: block; margin-top: 3px; color: var(--paper); font-size: 12px; }
+
+    .footer-note {
+      width: min(1400px, calc(100% - 32px));
+      margin: 0 auto 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      color: #777486;
+      font-size: 10px;
+    }
+
+    .overlay {
+      z-index: 20;
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(5,5,10,.82);
+      backdrop-filter: blur(9px);
+    }
+    .overlay[hidden] { display: none; }
+    .splash {
+      width: min(690px, 100%);
+      padding: clamp(24px, 5vw, 52px);
+      position: relative;
+      border: 1px solid rgba(242,239,230,.28);
+      background:
+        linear-gradient(135deg, rgba(170,140,255,.12), transparent 45%),
+        #11101d;
+      box-shadow: 18px 18px 0 rgba(114,241,200,.1), -18px -18px 0 rgba(255,190,92,.07);
+    }
+    .splash::before { content: "Φ+"; position: absolute; right: 24px; top: 15px; color: rgba(170,140,255,.16); font: 900 100px/1 Georgia, serif; }
+    .splash-kicker { color: var(--alice); font-size: 11px; font-weight: 1000; letter-spacing: .18em; text-transform: uppercase; }
+    .splash h2 { max-width: 560px; margin: 9px 0 15px; font: 900 clamp(40px, 9vw, 78px)/.88 Impact, sans-serif; letter-spacing: .015em; text-transform: uppercase; }
+    .splash h2 em { color: var(--danger); font-style: normal; }
+    .splash > p { max-width: 570px; color: #c6c2cf; line-height: 1.55; }
+    .splash-rule { margin: 22px 0; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); }
+    .splash-rule div { padding: 13px; border-right: 1px solid var(--line); }
+    .splash-rule div:last-child { border: 0; }
+    .splash-rule b { display: block; margin-bottom: 4px; color: var(--paper); font-size: 12px; }
+    .splash-rule span { color: var(--muted); font-size: 10px; line-height: 1.35; }
+    .primary {
+      min-height: 52px;
+      padding: 0 24px;
+      border-color: var(--alice);
+      color: var(--ink);
+      background: var(--alice);
+      font-weight: 1000;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      box-shadow: 6px 6px 0 rgba(114,241,200,.18);
+    }
+    .primary:hover { transform: translate(-2px,-2px); box-shadow: 9px 9px 0 rgba(114,241,200,.18); }
+    .splash-actions { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+    .splash-actions small { color: var(--muted); }
+
+    dialog {
+      width: min(700px, calc(100% - 28px));
+      max-height: calc(100vh - 40px);
+      padding: 0;
+      border: 1px solid rgba(242,239,230,.3);
+      color: var(--paper);
+      background: #11101c;
+      box-shadow: 0 30px 90px #000;
+    }
+    dialog::backdrop { background: rgba(4,4,8,.84); backdrop-filter: blur(5px); }
+    .notes-head { padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
+    .notes-head h2 { margin: 0; font: 900 27px/1 Impact, sans-serif; text-transform: uppercase; }
+    .notes-body { padding: 4px 24px 25px; color: #c8c4d0; font-size: 13px; line-height: 1.6; }
+    .notes-body h3 { margin: 22px 0 5px; color: var(--alice); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .notes-body code { padding: 2px 5px; color: var(--bob); background: rgba(255,255,255,.05); }
+    .notes-body a { color: var(--alice); }
+    .formula { padding: 13px 15px; border-left: 2px solid var(--violet); background: rgba(170,140,255,.07); font-family: Georgia, serif; color: var(--paper); }
+    .result-number { margin: 12px 0 3px; color: var(--alice); font: 900 72px/.9 Impact, sans-serif; }
+    .result-grade { margin-bottom: 18px; color: var(--bob); font-size: 12px; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; }
+
+    .burst { animation: burst .35s ease-out; }
+    .shake { animation: shake .28s linear; }
+    .paused::after {
+      content: "PAUSED";
+      z-index: 10;
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: var(--paper);
+      background: rgba(8,8,14,.72);
+      font: 900 42px Impact, sans-serif;
+      letter-spacing: .12em;
+    }
+
+    @keyframes orbit { to { transform: rotate(360deg); } }
+    @keyframes source-pulse { 50% { transform: scale(.86); filter: brightness(1.8); } }
+    @keyframes burst { 50% { box-shadow: inset 0 0 70px rgba(114,241,200,.18); } }
+    @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+    @media (max-width: 1050px) {
+      .game-shell { grid-template-columns: minmax(0,1fr) 240px; }
+      .mission { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 18px; align-items: center; }
+      .mission .panel-title, .mission .controls { display: none; }
+      .mission-copy, .drift-card { margin: 0; }
+    }
+    @media (max-width: 760px) {
+      .topbar { align-items: center; }
+      .top-actions .text-button { display: none; }
+      .game-shell { grid-template-columns: 1fr; }
+      .mission { grid-column: auto; display: block; }
+      .mission .panel-title { display: flex; }
+      .mission-copy { margin-bottom: 14px; }
+      .telemetry { display: grid; grid-template-columns: 1fr 1fr; gap: 0 15px; }
+      .telemetry .panel-title, .telemetry .metric:last-child { grid-column: 1 / -1; }
+      .field { grid-template-columns: 1fr 80px 1fr; min-height: 210px; }
+      .station { width: 82%; min-height: 90px; }
+      .dial-grid { grid-template-columns: 1fr 1fr; }
+      .analyzer:nth-child(2) { border-right: 0; }
+      .analyzer:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .footer-note { display: block; }
+      .footer-note span { display: block; margin-top: 5px; }
+    }
+    @media (max-width: 480px) {
+      .topbar, .game-shell, .footer-note { width: min(100% - 18px, 1400px); }
+      .brand-mark { display: none; }
+      h1 { font-size: 28px; }
+      .field { grid-template-columns: 1fr 60px 1fr; min-height: 185px; }
+      .source { width: 53px; }
+      .station-output { font-size: 36px; }
+      .splash-rule { grid-template-columns: 1fr; }
+      .splash-rule div { border-right: 0; border-bottom: 1px solid var(--line); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <p class="eyebrow">Bell-test arcade / experiment 01</p>
+        <h1>Spooky <span>Ability</span></h1>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="text-button" id="notesButton" type="button">Lab notes</button>
+      <button class="icon-button" id="pauseButton" type="button" aria-label="Pause game" title="Pause (P)">Ⅱ</button>
+      <button class="icon-button" id="soundButton" type="button" aria-label="Mute sound" title="Sound (M)">♪</button>
+    </div>
+  </header>
+
+  <main class="game-shell">
+    <aside class="panel mission">
+      <div class="panel-title"><span>Mission logic</span><b>CHSH</b></div>
+      <p class="mission-copy">Tune four photon analyzers. Make outputs <strong>the same</strong>—except when both stations receive question 1.</p>
+      <div class="truth-table" aria-label="CHSH winning conditions">
+        <div class="truth-row"><span>A₀</span><span>×</span><span>B₀</span><span>SAME</span></div>
+        <div class="truth-row"><span>A₀</span><span>×</span><span>B₁</span><span>SAME</span></div>
+        <div class="truth-row"><span>A₁</span><span>×</span><span>B₀</span><span>SAME</span></div>
+        <div class="truth-row"><span>A₁</span><span>×</span><span>B₁</span><span>DIFFERENT</span></div>
+      </div>
+      <div class="drift-card">
+        <div class="drift-label"><span>Bob fiber twist</span><span>live</span></div>
+        <div class="drift-value" id="driftValue">+0°</div>
+        <p class="drift-help">This offset adds to both orange analyzer angles. Compensate when it jumps.</p>
+      </div>
+      <div class="controls">
+        <div><kbd>1</kbd>–<kbd>4</kbd> select analyzer</div>
+        <div><kbd>←</kbd> <kbd>→</kbd> turn by 2.5°</div>
+        <div><kbd>P</kbd> pause · <kbd>M</kbd> sound</div>
+      </div>
+    </aside>
+
+    <section class="arena" id="arena" aria-label="Entanglement game arena">
+      <div class="field" id="field">
+        <div class="station alice" id="aliceStation">
+          <small>ALICE / LOCAL</small>
+          <div class="station-output" id="aliceOutput">?</div>
+          <div class="station-question" id="aliceQuestion">awaiting x</div>
+        </div>
+        <div class="source-wrap">
+          <div class="source" id="source" aria-label="Entangled photon source"></div>
+          <div class="source-label">BELL SOURCE / |Φ+⟩</div>
+        </div>
+        <div class="station bob" id="bobStation">
+          <small>BOB / REMOTE</small>
+          <div class="station-output" id="bobOutput">?</div>
+          <div class="station-question" id="bobQuestion">awaiting y</div>
+        </div>
+        <div class="photon a" id="photonA"></div>
+        <div class="photon b" id="photonB"></div>
+      </div>
+      <div class="event-strip" id="eventStrip" role="status" aria-live="polite">Rig idling at the classical ceiling. Bend the square.</div>
+
+      <div class="dial-grid">
+        <article class="analyzer alice-card selected" data-index="0">
+          <div class="dial-head"><span class="dial-name">A₀</span><span class="keycap">KEY 1</span></div>
+          <div class="dial-face"><div class="axis"></div></div>
+          <input aria-label="Alice analyzer zero angle" type="range" min="-90" max="90" step="2.5" value="0">
+          <div class="angle-row"><button class="step" type="button" data-delta="-2.5" aria-label="Decrease A zero angle">−</button><span class="angle-value">0°</span><button class="step" type="button" data-delta="2.5" aria-label="Increase A zero angle">+</button></div>
+          <div class="effective"></div>
+        </article>
+        <article class="analyzer alice-card" data-index="1">
+          <div class="dial-head"><span class="dial-name">A₁</span><span class="keycap">KEY 2</span></div>
+          <div class="dial-face"><div class="axis"></div></div>
+          <input aria-label="Alice analyzer one angle" type="range" min="-90" max="90" step="2.5" value="45">
+          <div class="angle-row"><button class="step" type="button" data-delta="-2.5" aria-label="Decrease A one angle">−</button><span class="angle-value">45°</span><button class="step" type="button" data-delta="2.5" aria-label="Increase A one angle">+</button></div>
+          <div class="effective"></div>
+        </article>
+        <article class="analyzer bob-card" data-index="2">
+          <div class="dial-head"><span class="dial-name">B₀</span><span class="keycap">KEY 3</span></div>
+          <div class="dial-face"><div class="axis"></div></div>
+          <input aria-label="Bob analyzer zero angle" type="range" min="-90" max="90" step="2.5" value="0">
+          <div class="angle-row"><button class="step" type="button" data-delta="-2.5" aria-label="Decrease B zero angle">−</button><span class="angle-value">0°</span><button class="step" type="button" data-delta="2.5" aria-label="Increase B zero angle">+</button></div>
+          <div class="effective">effective 0°</div>
+        </article>
+        <article class="analyzer bob-card" data-index="3">
+          <div class="dial-head"><span class="dial-name">B₁</span><span class="keycap">KEY 4</span></div>
+          <div class="dial-face"><div class="axis"></div></div>
+          <input aria-label="Bob analyzer one angle" type="range" min="-90" max="90" step="2.5" value="0">
+          <div class="angle-row"><button class="step" type="button" data-delta="-2.5" aria-label="Decrease B one angle">−</button><span class="angle-value">0°</span><button class="step" type="button" data-delta="2.5" aria-label="Increase B one angle">+</button></div>
+          <div class="effective">effective 0°</div>
+        </article>
+      </div>
+    </section>
+
+    <aside class="panel telemetry">
+      <div class="panel-title"><span>Telemetry</span><b id="runState">IDLE</b></div>
+      <div class="metric">
+        <div class="metric-label"><span>Model forecast</span><span>ideal pair</span></div>
+        <div class="metric-value forecast" id="forecastValue">75.0<small>%</small></div>
+        <div class="meter"><div class="meter-mark"></div><div class="meter-fill" id="forecastMeter"></div></div>
+      </div>
+      <div class="metric">
+        <div class="metric-label"><span>Observed wins</span><span id="record">0 / 0</span></div>
+        <div class="metric-value" id="observedValue">—</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label"><span>Score</span><span>combo <b class="combo" id="combo">×0</b></span></div>
+        <div class="metric-value score" id="scoreValue">000000</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label"><span>Photon pairs</span><span>50 total</span></div>
+        <div class="round-counter"><b id="roundValue">0</b><span>/ 50</span></div>
+        <div class="history" id="history" aria-label="Trial history"></div>
+      </div>
+      <div class="metric">
+        <div class="metric-label"><span>Pair channels</span><span>win rate</span></div>
+        <div class="pair-stats" id="pairStats"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="footer-note">
+    <span>Individual outputs are always random. Only the compared pattern carries the correlation.</span>
+    <span>One arcade run is not a loophole-free Bell test.</span>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <section class="splash">
+      <div class="splash-kicker">An impossible-square calibration game</div>
+      <h2>Make chance <em>behave.</em></h2>
+      <p>Two distant labs get random questions. Their answers must agree three ways and disagree the fourth. Classical plans hit a 75% wall. Entanglement bends—not breaks—the rules.</p>
+      <div class="splash-rule">
+        <div><b>1 · TUNE</b><span>Turn four analyzer axes. The forecast reacts instantly.</span></div>
+        <div><b>2 · SURVIVE</b><span>Fifty Bell pairs fire automatically. The fiber frame will twist.</span></div>
+        <div><b>3 · BREAK 75%</b><span>Build streaks above the best classical strategy.</span></div>
+      </div>
+      <div class="splash-actions">
+        <button class="primary" id="startButton" type="button">Entangle &amp; launch</button>
+        <small>Tip: angles are lines, so ±90° are equivalent.</small>
+      </div>
+    </section>
+  </div>
+
+  <div class="overlay" id="resultOverlay" hidden>
+    <section class="splash">
+      <div class="splash-kicker">Run complete / 50 pairs compared</div>
+      <h2 id="resultTitle">Bell <em>breaker.</em></h2>
+      <div class="result-number" id="resultRate">00.0%</div>
+      <div class="result-grade" id="resultGrade">observed win rate</div>
+      <p id="resultCopy"></p>
+      <div class="splash-actions">
+        <button class="primary" id="againButton" type="button">Run it again</button>
+        <button class="text-button" id="resultNotesButton" type="button">Why this works</button>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="notesDialog">
+    <div class="notes-head"><h2>Lab notes / real physics</h2><button class="icon-button" id="closeNotes" type="button" aria-label="Close lab notes">×</button></div>
+    <div class="notes-body">
+      <h3>The game underneath the game</h3>
+      <p>This is the CHSH nonlocal game. A referee independently chooses random bits <code>x</code> and <code>y</code>. Alice and Bob win when <code>a XOR b = x AND y</code>. No classical local strategy—even with shared randomness—can average more than 75% wins.</p>
+      <div class="formula">For the Bell state |Φ+⟩, P(same outputs) = cos²(α − β).</div>
+      <p>The game samples Alice's output as a fair random bit, then samples whether Bob's output matches using that probability. This keeps each local result 50/50 while reproducing the joint quantum correlation. The ideal settings 0°, 45°, 22.5°, and −22.5° win with <code>cos²(22.5°) ≈ 85.36%</code>, the maximum quantum value for CHSH.</p>
+      <h3>No faster-than-light messages</h3>
+      <p>Moving Bob's analyzer never changes Alice's local 50/50 statistics. The pattern appears only after the two labs compare records through an ordinary classical channel. Entanglement gives correlations, not a controllable signal.</p>
+      <h3>What is simplified</h3>
+      <p>The source, random choices, and detectors are ideal. “Fiber twist” is a visible rotation of Bob's polarization reference, a real calibration concern compressed into an arcade hazard. Real Bell tests need many trials, separation, efficiency controls, and statistical analysis; this score is not experimental evidence.</p>
+      <h3>Research trail</h3>
+      <ul>
+        <li><a href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/chsh-game" target="_blank" rel="noreferrer">IBM Quantum Learning — CHSH game</a></li>
+        <li><a href="https://www.nobelprize.org/prizes/physics/2022/popular-information/" target="_blank" rel="noreferrer">Nobel Prize 2022 — Bell inequalities and entanglement</a></li>
+        <li><a href="https://scienceexchange.caltech.edu/topics/quantum-science-explained/entanglement" target="_blank" rel="noreferrer">Caltech Science Exchange — entanglement</a></li>
+      </ul>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const TOTAL = 50;
+      const PULSE_MS = 740;
+      const DRIFT_AT = new Set([14, 27, 39]);
+      const cards = [...document.querySelectorAll(".analyzer")];
+      const inputs = cards.map(card => card.querySelector('input[type="range"]'));
+      const $ = id => document.getElementById(id);
+      const ui = {
+        arena: $("arena"), field: $("field"), source: $("source"),
+        aliceStation: $("aliceStation"), bobStation: $("bobStation"),
+        aliceOutput: $("aliceOutput"), bobOutput: $("bobOutput"),
+        aliceQuestion: $("aliceQuestion"), bobQuestion: $("bobQuestion"),
+        photonA: $("photonA"), photonB: $("photonB"), event: $("eventStrip"),
+        drift: $("driftValue"), forecast: $("forecastValue"), forecastMeter: $("forecastMeter"),
+        observed: $("observedValue"), record: $("record"), score: $("scoreValue"),
+        combo: $("combo"), round: $("roundValue"), history: $("history"),
+        pairStats: $("pairStats"), runState: $("runState"), pause: $("pauseButton"),
+        sound: $("soundButton"), startOverlay: $("startOverlay"), resultOverlay: $("resultOverlay"),
+        notes: $("notesDialog")
+      };
+
+      const state = {
+        running: false, paused: false, busy: false, muted: false, selected: 0,
+        pulse: 0, wins: 0, streak: 0, bestStreak: 0, score: 0, drift: 0,
+        nextAt: Infinity, drifted: new Set(), stats: Array.from({length: 4}, () => ({wins: 0, total: 0})),
+        audio: null
+      };
+
+      const deg = angle => angle * Math.PI / 180;
+      const signed = value => `${value >= 0 ? "+" : ""}${value}°`;
+      const angles = () => inputs.map(input => Number(input.value));
+      const effectiveAngles = () => {
+        const a = angles();
+        a[2] += state.drift;
+        a[3] += state.drift;
+        return a;
+      };
+      const sameProbability = (a, b) => (1 + Math.cos(2 * deg(a - b))) / 2;
+
+      function modelForecast(values = effectiveAngles()) {
+        let total = 0;
+        for (let x = 0; x < 2; x++) {
+          for (let y = 0; y < 2; y++) {
+            const same = sameProbability(values[x], values[2 + y]);
+            total += x === 1 && y === 1 ? 1 - same : same;
+          }
+        }
+        return total / 4;
+      }
+
+      function renderDials() {
+        const values = angles();
+        cards.forEach((card, index) => {
+          const value = values[index];
+          card.style.setProperty("--angle", `${value}deg`);
+          card.querySelector(".angle-value").textContent = `${value}°`;
+          inputs[index].setAttribute("aria-valuetext", `${value} degrees`);
+          card.classList.toggle("selected", index === state.selected);
+          const effective = card.querySelector(".effective");
+          effective.textContent = index > 1 ? `effective ${signed(value + state.drift)}` : "";
+        });
+        const forecast = modelForecast() * 100;
+        ui.forecast.innerHTML = `${forecast.toFixed(1)}<small>%</small>`;
+        ui.forecastMeter.style.width = `${forecast}%`;
+        ui.drift.textContent = signed(state.drift);
+      }
+
+      function renderStats() {
+        const rate = state.pulse ? state.wins / state.pulse * 100 : 0;
+        ui.observed.textContent = state.pulse ? `${rate.toFixed(1)}%` : "—";
+        ui.record.textContent = `${state.wins} / ${state.pulse}`;
+        ui.score.textContent = String(state.score).padStart(6, "0");
+        ui.combo.textContent = `×${state.streak}`;
+        ui.round.textContent = state.pulse;
+        ui.pairStats.innerHTML = state.stats.map((stat, i) => {
+          const rateText = stat.total ? `${Math.round(stat.wins / stat.total * 100)}%` : "—";
+          return `<div class="pair-stat">A${i >> 1} × B${i & 1}<b>${rateText} <small>(${stat.total})</small></b></div>`;
+        }).join("");
+      }
+
+      function select(index) {
+        state.selected = index;
+        renderDials();
+      }
+
+      function nudge(index, delta) {
+        const input = inputs[index];
+        let value = Number(input.value) + delta;
+        if (value > 90) value = -90 + (value - 90);
+        if (value < -90) value = 90 - (-90 - value);
+        input.value = value;
+        select(index);
+        tone(180 + index * 45, .035, "square", .018);
+      }
+
+      function setEvent(text, kind = "") {
+        ui.event.textContent = text;
+        ui.event.className = `event-strip ${kind}`;
+      }
+
+      function clearActive() {
+        ui.aliceStation.classList.remove("active");
+        ui.bobStation.classList.remove("active");
+        cards.forEach(card => card.classList.remove("active"));
+      }
+
+      function animatePhotons() {
+        const distance = ui.field.clientWidth * .34;
+        [ui.photonA, ui.photonB].forEach(photon => photon.style.display = "block");
+        ui.source.classList.remove("pulse");
+        void ui.source.offsetWidth;
+        ui.source.classList.add("pulse");
+        ui.photonA.animate([
+          {transform: "translateX(0) scale(.25)", opacity: 0},
+          {offset: .16, opacity: 1},
+          {transform: `translateX(${-distance}px) scale(1)`, opacity: 1}
+        ], {duration: 360, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards"});
+        ui.photonB.animate([
+          {transform: "translateX(0) scale(.25)", opacity: 0},
+          {offset: .16, opacity: 1},
+          {transform: `translateX(${distance}px) scale(1)`, opacity: 1}
+        ], {duration: 360, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards"});
+        tone(110, .12, "sine", .025);
+      }
+
+      function resolveTrial(trial) {
+        if (!state.running) return;
+        const alice = Math.random() < .5 ? 0 : 1;
+        const same = Math.random() < trial.sameChance;
+        const bob = same ? alice : 1 - alice;
+        const win = (alice ^ bob) === (trial.x & trial.y);
+        const pairIndex = trial.x * 2 + trial.y;
+
+        state.pulse++;
+        state.stats[pairIndex].total++;
+        ui.aliceOutput.textContent = alice;
+        ui.bobOutput.textContent = bob;
+        ui.photonA.style.display = ui.photonB.style.display = "none";
+
+        const pip = ui.history.children[state.pulse - 1];
+        pip.classList.add(win ? "win" : "loss");
+        pip.title = `Pair ${state.pulse}: A${trial.x}=${alice}, B${trial.y}=${bob} — ${win ? "win" : "loss"}`;
+
+        if (win) {
+          state.wins++;
+          state.stats[pairIndex].wins++;
+          state.streak++;
+          state.bestStreak = Math.max(state.bestStreak, state.streak);
+          state.score += 100 + Math.min(state.streak, 12) * 20;
+          setEvent(`${alice === bob ? "SAME" : "DIFFERENT"} · field held · combo ×${state.streak}`, "win");
+          ui.field.classList.remove("burst");
+          void ui.field.offsetWidth;
+          ui.field.classList.add("burst");
+          tone(520 + Math.min(state.streak, 8) * 25, .08, "sine", .035);
+          setTimeout(() => tone(760, .07, "sine", .025), 55);
+        } else {
+          state.streak = 0;
+          setEvent(`${alice === bob ? "SAME" : "DIFFERENT"} · wrong parity · streak collapsed`, "loss");
+          ui.arena.classList.remove("shake");
+          void ui.arena.offsetWidth;
+          ui.arena.classList.add("shake");
+          tone(95, .15, "sawtooth", .035);
+        }
+
+        renderStats();
+        state.busy = false;
+        if (state.pulse >= TOTAL) setTimeout(endGame, 650);
+      }
+
+      function firePair(now) {
+        state.busy = true;
+        const x = Math.random() < .5 ? 0 : 1;
+        const y = Math.random() < .5 ? 0 : 1;
+        const snapshot = effectiveAngles();
+        const trial = {x, y, sameChance: sameProbability(snapshot[x], snapshot[2 + y])};
+
+        clearActive();
+        ui.aliceStation.classList.add("active");
+        ui.bobStation.classList.add("active");
+        cards[x].classList.add("active");
+        cards[2 + y].classList.add("active");
+        ui.aliceQuestion.textContent = `question x = ${x} · A${x}`;
+        ui.bobQuestion.textContent = `question y = ${y} · B${y}`;
+        ui.aliceOutput.textContent = ui.bobOutput.textContent = "?";
+        setEvent(`Pair ${state.pulse + 1} · random questions locked · measuring…`);
+        animatePhotons();
+        state.nextAt = now + PULSE_MS;
+        setTimeout(() => resolveTrial(trial), 370);
+      }
+
+      function triggerDrift(now) {
+        const shifts = [-15, -10, 10, 15];
+        const shift = shifts[Math.floor(Math.random() * shifts.length)];
+        state.drift += shift;
+        if (state.drift > 90) state.drift -= 180;
+        if (state.drift < -90) state.drift += 180;
+        state.drifted.add(state.pulse);
+        renderDials();
+        setEvent(`⚠ Fiber twist ${signed(shift)} · compensate both orange analyzers!`, "alert");
+        tone(220, .08, "square", .03);
+        setTimeout(() => tone(170, .1, "square", .025), 100);
+        state.nextAt = now + 2100;
+      }
+
+      function frame(now) {
+        if (state.running && !state.paused && !state.busy && now >= state.nextAt) {
+          if (DRIFT_AT.has(state.pulse) && !state.drifted.has(state.pulse)) triggerDrift(now);
+          else firePair(now);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function resetRig() {
+        [0, 45, 0, 0].forEach((value, i) => inputs[i].value = value);
+        Object.assign(state, {
+          running: true, paused: false, busy: false, selected: 0, pulse: 0, wins: 0,
+          streak: 0, bestStreak: 0, score: 0, drift: 0, nextAt: performance.now() + 1200,
+          drifted: new Set(), stats: Array.from({length: 4}, () => ({wins: 0, total: 0}))
+        });
+        [...ui.history.children].forEach(pip => { pip.className = "pip"; pip.removeAttribute("title"); });
+        clearActive();
+        ui.arena.classList.remove("paused");
+        ui.pause.textContent = "Ⅱ";
+        ui.pause.setAttribute("aria-label", "Pause game");
+        ui.aliceOutput.textContent = ui.bobOutput.textContent = "?";
+        ui.aliceQuestion.textContent = "awaiting x";
+        ui.bobQuestion.textContent = "awaiting y";
+        ui.runState.textContent = "LIVE";
+        setEvent("Rig starts at 75%. Tune now—the first pair is charging.");
+        renderDials();
+        renderStats();
+      }
+
+      function startGame() {
+        if (!state.audio) state.audio = new (window.AudioContext || window.webkitAudioContext)();
+        ui.startOverlay.hidden = true;
+        ui.resultOverlay.hidden = true;
+        resetRig();
+        tone(330, .08, "sine", .035);
+        setTimeout(() => tone(495, .12, "sine", .03), 80);
+      }
+
+      function endGame() {
+        if (!state.running) return;
+        state.running = false;
+        state.busy = false;
+        ui.runState.textContent = "DONE";
+        clearActive();
+        const rate = state.wins / TOTAL * 100;
+        $("resultRate").textContent = `${rate.toFixed(1)}%`;
+        $("resultGrade").textContent = `${state.wins} wins · best combo ×${state.bestStreak} · ${state.score} points`;
+        if (rate > 80) {
+          $("resultTitle").innerHTML = "Tsirelson <em>runner.</em>";
+          $("resultCopy").textContent = "Your observed pattern cleared the classical wall. Strong calibration—but fifty random trials are still a game-sized sample, not a scientific claim.";
+        } else if (rate > 75) {
+          $("resultTitle").innerHTML = "Bell <em>breaker.</em>";
+          $("resultCopy").textContent = "You slipped above the best classical strategy. Tighten the angle gaps and compensate fiber twists faster to approach the 85.36% quantum forecast.";
+        } else {
+          $("resultTitle").innerHTML = "Local <em>weather.</em>";
+          $("resultCopy").textContent = "This run stayed at or below the classical ceiling. Try spreading Bob's orange analyzers around Alice's, then track every fiber twist.";
+        }
+        ui.resultOverlay.hidden = false;
+        tone(260, .1, "sine", .03);
+        setTimeout(() => tone(390, .1, "sine", .03), 110);
+        setTimeout(() => tone(520, .18, "sine", .03), 220);
+      }
+
+      function togglePause() {
+        if (!state.running) return;
+        state.paused = !state.paused;
+        ui.arena.classList.toggle("paused", state.paused);
+        ui.pause.textContent = state.paused ? "▶" : "Ⅱ";
+        ui.pause.setAttribute("aria-label", state.paused ? "Resume game" : "Pause game");
+        ui.runState.textContent = state.paused ? "PAUSED" : "LIVE";
+        if (!state.paused) state.nextAt = performance.now() + 500;
+      }
+
+      function tone(frequency, duration, type = "sine", volume = .03) {
+        if (state.muted || !state.audio) return;
+        const oscillator = state.audio.createOscillator();
+        const gain = state.audio.createGain();
+        oscillator.type = type;
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(volume, state.audio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.0001, state.audio.currentTime + duration);
+        oscillator.connect(gain).connect(state.audio.destination);
+        oscillator.start();
+        oscillator.stop(state.audio.currentTime + duration);
+      }
+
+      function toggleSound() {
+        state.muted = !state.muted;
+        ui.sound.textContent = state.muted ? "×" : "♪";
+        ui.sound.setAttribute("aria-label", state.muted ? "Enable sound" : "Mute sound");
+      }
+
+      cards.forEach((card, index) => {
+        card.addEventListener("pointerdown", () => select(index));
+        card.querySelector("input").addEventListener("input", () => { select(index); tone(180 + index * 45, .025, "square", .012); });
+        card.querySelectorAll(".step").forEach(button => button.addEventListener("click", event => {
+          event.stopPropagation();
+          nudge(index, Number(button.dataset.delta));
+        }));
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.target.matches("input")) return;
+        if (/^[1-4]$/.test(event.key)) select(Number(event.key) - 1);
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          nudge(state.selected, event.key === "ArrowLeft" ? -2.5 : 2.5);
+        }
+        if (event.key.toLowerCase() === "p") togglePause();
+        if (event.key.toLowerCase() === "m") toggleSound();
+      });
+
+      $("startButton").addEventListener("click", startGame);
+      $("againButton").addEventListener("click", startGame);
+      ui.pause.addEventListener("click", togglePause);
+      ui.sound.addEventListener("click", toggleSound);
+      $("notesButton").addEventListener("click", () => ui.notes.showModal());
+      $("resultNotesButton").addEventListener("click", () => ui.notes.showModal());
+      $("closeNotes").addEventListener("click", () => ui.notes.close());
+      ui.notes.addEventListener("click", event => { if (event.target === ui.notes) ui.notes.close(); });
+
+      ui.history.innerHTML = Array.from({length: TOTAL}, () => '<span class="pip"></span>').join("");
+      renderDials();
+      renderStats();
+      requestAnimationFrame(frame);
+
+      // Tiny executable physics check: the standard settings must reach the CHSH quantum optimum.
+      const optimum = modelForecast([0, 45, 22.5, -22.5]);
+      console.assert(Math.abs(optimum - (2 + Math.SQRT2) / 4) < 1e-12, "CHSH forecast formula is wrong");
+      console.assert(sameProbability(12, 12) === 1, "Equal polarization analyzers must correlate perfectly");
+    })();
+  </script>
+</body>
+</html>
