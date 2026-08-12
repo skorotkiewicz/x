@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neustadt Eclipse Countdown</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+  body { max-width: 42rem; margin: auto; padding: 2rem 1rem; background: #090b12; color: #eee; text-align: center; }
+  h1 { color: #ffd866; }
+  section { margin: 1.5rem 0; padding: 1.5rem; border: 1px solid #444; border-radius: 1rem; background: #151925; }
+  output { display: block; margin: .5rem 0; color: #8be9fd; font: bold clamp(2rem, 10vw, 4rem) ui-monospace, monospace; }
+  small { color: #aaa; }
+</style>
+<h1>Solar eclipse · 12 August 2026</h1>
+<p>93333 Neustadt an der Donau · Look west-northwest · Use eclipse glasses</p>
+<section>
+  <h2>Eclipse begins</h2>
+  <output id="start">--:--:--</output>
+  <small>19:21:45 CEST</small>
+</section>
+<section>
+  <h2>Maximum eclipse</h2>
+  <output id="maximum">--:--:--</output>
+  <small>20:14:35 CEST · about 88% obscured</small>
+</section>
+<script>
+  const events = {
+    start: Date.parse("2026-08-12T17:21:45Z"),
+    maximum: Date.parse("2026-08-12T18:14:35Z")
+  };
+
+  function update() {
+    const now = Date.now();
+    for (const [id, time] of Object.entries(events)) {
+      const output = document.getElementById(id);
+      const seconds = Math.ceil((time - now) / 1000);
+      if (seconds <= 0) {
+        output.textContent = id === "start" ? "IN PROGRESS" : "MAXIMUM REACHED";
+        continue;
+      }
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor(seconds % 3600 / 60);
+      const remaining = seconds % 60;
+      output.textContent = [hours, minutes, remaining]
+        .map(value => String(value).padStart(2, "0"))
+        .join(":");
+    }
+  }
+
+  update();
+  setInterval(update, 1000);
+</script>
