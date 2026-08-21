@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Will &mdash; The Function Nobody Can Find in the Code</title>
+  <meta name="description" content="A short spoken essay about free will, determinism, and the function nobody can find in the code.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+:root{
+  color-scheme: light;
+  --ink:#201d24; --muted:#6b6577;
+  --paper:#f3ede0; --paper2:#e9e0cd;
+  --panel:#15131c; --panel2:#201e2c;
+  --brass:#c98a3e; --brass-ink:#8a5a1f; --brass-bright:#e3ab5e;
+  --steel:#65788a; --steel-ink:#3f4c58; --steel-bright:#9db2c4;
+  --line:rgba(32,29,36,.14);
+  --shadow:0 26px 60px rgba(15,12,28,.35); --max:840px;
+  --serif:"Source Serif 4",Georgia,serif;
+  --display:"Fraunces",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper2);
+  font-family:var(--serif);line-height:1.66;font-size:1.06rem}
+h1,h2{font-family:var(--display)}
+
+/* ---- read-aloud console ---- */
+.hero__console{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:30px 0 0}
+.read-toggle{display:inline-flex;align-items:center;gap:11px;min-height:46px;
+  padding:0 20px;border:1px solid rgba(227,171,94,.55);
+  border-radius:999px;color:var(--brass-bright);background:rgba(227,171,94,.08);
+  font-family:var(--mono);font-size:.86rem;font-weight:500;letter-spacing:.02em;cursor:pointer;
+  box-shadow:0 14px 32px rgba(0,0,0,.28);transition:background-color .2s,border-color .2s}
+.read-toggle::before{content:"";width:0;height:0;flex:0 0 auto;
+  border-top:6px solid transparent;border-bottom:6px solid transparent;
+  border-left:10px solid currentColor}
+.read-toggle[aria-pressed="true"]::before{width:9px;height:12px;border:0;
+  background:linear-gradient(to right,currentColor 0 3px,transparent 3px 6px,currentColor 6px 9px)}
+.read-toggle:hover{background:rgba(227,171,94,.18);border-color:var(--brass-bright)}
+.read-toggle:focus-visible{outline:2px solid var(--brass-bright);outline-offset:3px}
+.audio-scrub{display:flex;align-items:center;gap:10px;font-family:var(--mono);
+  font-size:.78rem;color:var(--steel-bright);min-width:210px}
+.audio-progress{position:relative;flex:1 1 auto;height:14px;cursor:pointer;display:flex;align-items:center}
+.audio-progress::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;
+  transform:translateY(-50%);background:rgba(157,178,196,.3);border-radius:2px}
+.audio-progress__fill{position:relative;height:2px;width:0%;background:var(--brass-bright);
+  border-radius:2px;pointer-events:none}
+.audio-progress__fill::after{content:"";position:absolute;right:-5px;top:50%;width:10px;height:10px;
+  transform:translate(0,-50%);border-radius:50%;background:var(--brass-bright);
+  box-shadow:0 0 0 3px rgba(227,171,94,.22)}
+.audio-progress:focus-visible{outline:2px solid var(--brass-bright);outline-offset:4px}
+.audio-time{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* ---- hero ---- */
+.hero{position:relative;display:grid;align-items:center;overflow:hidden;
+  min-height:clamp(380px,62vh,640px);
+  background:radial-gradient(140% 100% at 82% -10%,#241f30 0%,var(--panel2) 46%,var(--panel) 100%)}
+.hero__band{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:center center;filter:brightness(.32) saturate(.75);z-index:0}
+.hero__rings{position:absolute;top:-10%;right:-6%;width:min(60vw,680px);height:min(60vw,680px);
+  opacity:.2;z-index:1}
+@media (prefers-reduced-motion: no-preference){.hero__rings{animation:spin 220s linear infinite}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:
+    linear-gradient(to right,rgba(11,8,22,.9) 0%,rgba(11,8,22,.5) 52%,rgba(11,8,22,.22) 100%),
+    linear-gradient(to bottom,rgba(244,242,235,.35) 0%,rgba(244,242,235,0) 26%)}
+.hero__text{position:relative;z-index:3;padding:72px clamp(32px,7vw,80px) 84px;color:#f4efe4;
+  max-width:920px}
+.kicker{margin:0 0 18px;color:var(--steel-bright);font-family:var(--mono);font-size:.86rem;
+  letter-spacing:.01em}
+h1{max-width:820px;margin:0 0 22px;font-weight:700;font-size:clamp(2.5rem,1.7rem + 4vw,4.6rem);
+  line-height:1.02;letter-spacing:-.01em;overflow-wrap:break-word;text-wrap:balance;
+  text-shadow:0 2px 24px rgba(8,5,18,.65),0 1px 3px rgba(8,5,18,.55)}
+.hero__dek{max-width:640px;color:rgba(244,239,228,.86);font-style:italic;
+  font-size:clamp(1.05rem,.95rem + .5vw,1.28rem);font-family:var(--serif)}
+
+/* ---- main layout ---- */
+main{background:linear-gradient(180deg,var(--paper) 0%,var(--paper2) 55%,var(--paper) 100%)}
+.intro-piece{padding:60px 24px 24px;max-width:820px;margin:0 auto}
+.intro-piece>p:first-child{font-style:italic;color:var(--muted)}
+.outro-piece{max-width:820px;margin:0 auto;padding:44px 24px 20px}
+
+/* ---- causal chain (part sections) ---- */
+.chain{position:relative;max-width:820px;margin:0 auto;padding:0 24px}
+.chain::before{content:"";position:absolute;left:52px;top:14px;bottom:14px;width:2px;
+  background:linear-gradient(to bottom,var(--steel) 0%,var(--brass) 100%);opacity:.45}
+.part-piece{display:flex;gap:22px;padding:46px 0 10px;align-items:flex-start}
+.part-num{flex:0 0 56px;display:flex;flex-direction:column;align-items:center;padding-top:6px}
+.part-num .dot{width:11px;height:11px;border-radius:50%;background:var(--paper);
+  border:2px solid var(--brass);box-shadow:0 0 0 4px var(--paper);margin-bottom:8px}
+.part-num .num-text{font-family:var(--mono);font-size:.82rem;color:var(--brass-ink);
+  letter-spacing:.02em}
+.part-body{min-width:0;flex:1 1 auto}
+.part-title{margin:0 0 26px;font-weight:600;font-size:clamp(1.4rem,1.2rem + 1vw,2.05rem);
+  line-height:1.16;border-bottom:1px solid var(--line);padding-bottom:10px}
+
+[data-start]{border-radius:3px;cursor:pointer;transition:background-color .2s,box-shadow .2s,color .2s}
+[data-start]:hover{background:rgba(201,138,62,.09);box-shadow:0 0 0 8px rgba(201,138,62,.09)}
+[data-start].is-reading{background:rgba(201,138,62,.16);box-shadow:0 0 0 10px rgba(201,138,62,.16);
+  color:#2a1c0d}
+[data-start]:focus-visible{outline:2px solid var(--brass-ink);outline-offset:6px}
+
+.closure{padding:40px 24px 56px;max-width:820px;margin:0 auto;color:var(--muted);
+  font-family:var(--mono);font-size:.85rem;text-align:center}
+
+/* ---- code block ---- */
+.code-card{margin:26px 0 30px;background:var(--panel);border-radius:10px;overflow:hidden;
+  box-shadow:0 18px 40px rgba(15,12,28,.28)}
+.code-card__bar{display:flex;align-items:center;gap:10px;padding:10px 16px;
+  background:var(--panel2);border-bottom:1px solid rgba(157,178,196,.12)}
+.code-card__dots{display:flex;gap:6px}
+.code-card__dots span{width:7px;height:7px;border-radius:50%;background:rgba(157,178,196,.35)}
+.code-card__label{font-family:var(--mono);font-size:.72rem;color:var(--steel-bright);
+  letter-spacing:.02em}
+.code-card pre{margin:0;padding:20px 22px 22px;overflow-x:auto}
+.code-card code{font-family:var(--mono);font-size:.92rem;line-height:1.75;color:#e9e2d0;
+  white-space:pre}
+.code-card .tok-kw{color:var(--brass-bright)}
+.code-card .tok-punct{color:var(--steel-bright)}
+.code-card .tok-q{color:var(--brass-bright)}
+.code-card__caption{margin:0;padding:0 22px 18px;font-family:var(--mono);font-size:.76rem;
+  color:var(--steel-bright);opacity:.75}
+
+@media (max-width:640px){
+  .intro-piece{padding:44px 24px 16px}
+  .chain{padding:0 20px}
+  .chain::before{display:none}
+  .part-piece{flex-direction:column;gap:8px;padding:34px 0 6px}
+  .part-num{flex-direction:row;align-items:center;gap:9px;padding-top:0}
+  .part-num .dot{margin-bottom:0}
+  .part-title{padding-bottom:8px;margin-bottom:18px}
+  .audio-scrub{min-width:150px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <img class="hero__band" src="image.png" alt="" aria-hidden="true" fetchpriority="high">
+  <svg class="hero__rings" viewBox="0 0 400 400" aria-hidden="true" style="--s:#65788a;--b:#c98a3e">
+    <circle cx="200" cy="200" r="188" fill="none" stroke="var(--s)" stroke-width="1" opacity=".5"/>
+    <circle cx="200" cy="200" r="146" fill="none" stroke="var(--b)" stroke-width="1" opacity=".55"/>
+    <circle cx="200" cy="200" r="104" fill="none" stroke="var(--s)" stroke-width="1" opacity=".4" stroke-dasharray="2 7"/>
+    <circle cx="200" cy="200" r="62" fill="none" stroke="var(--b)" stroke-width="1" opacity=".6"/>
+    <line x1="200" y1="200" x2="200" y2="70" stroke="var(--b)" stroke-width="1.5" opacity=".65"/>
+    <line x1="200" y1="200" x2="270" y2="200" stroke="var(--s)" stroke-width="1.5" opacity=".55"/>
+    <circle cx="200" cy="200" r="4" fill="var(--b)"/>
+  </svg>
+  <div class="hero__text">
+    <p class="kicker">// a stubborn thread of philosophy</p>
+    <h1>Free Will</h1>
+    <p class="hero__dek">The function nobody can find in the code &mdash; and the 2:37 coffee question that keeps the whole argument turning.</p>
+    <div class="hero__console">
+      <button class="read-toggle" type="button" aria-pressed="false" aria-controls="audio" data-read-toggle>
+        <span data-read-label>Read Aloud</span>
+      </button>
+      <div class="audio-scrub">
+        <span class="audio-time"><span id="curTime">0:00</span></span>
+        <div class="audio-progress" id="audioProgress" role="slider" tabindex="0"
+             aria-label="Playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="audio-progress__fill" id="audioFill"></div>
+        </div>
+        <span class="audio-time" id="totalTime">0:00</span>
+      </div>
+      <audio id="audio" preload="metadata" hidden>
+        <source src="english.m4v" type="audio/mp4">
+      </audio>
+    </div>
+  </div>
+</header>
+  <main>
+      <section class="intro-piece">
+      <p data-start="0.31" data-end="2.75">Free will, the function nobody can find in the code.</p>
+      <p data-start="2.97" data-end="5.85">Intro, calm music, slightly unsettling ambient sound.</p>
+      <p data-start="7.05" data-end="9.51">Imagine that someone gives you a piece of paper this morning.</p>
+      <p data-start="9.97" data-end="14.75">On the paper it says, at 2.37pm you will choose coffee instead of tea.</p>
+      <p data-start="15.19" data-end="17.67">You look at the clock, it&#x27;s 2.36pm.</p>
+      <p data-start="18.07" data-end="21.51">You think to yourself, alright, then I&#x27;ll deliberately choose tea.</p>
+      <p data-start="22.19" data-end="26.01">A minute passes, you reach for the tea, and then you turn the paper over.</p>
+      <p data-start="26.01" data-end="34.43">On the back, at 2.36pm you will read this paper, get annoyed, and that is exactly why at 2.37pm you will choose tea.</p>
+      <p data-start="35.39" data-end="38.15">And damn, did you just make a free decision?</p>
+      <p data-start="38.67" data-end="41.85">Or did you simply act out exactly what had already been predicted?</p>
+      <p data-start="45.23" data-end="48.67">Today we&#x27;re going to talk about one of the most irritating functions of our mind.</p>
+      <p data-start="49.11" data-end="51.23">A function we use basically all the time.</p>
+      <p data-start="51.53" data-end="53.17">We say, I could have done otherwise.</p>
+      <p data-start="53.77" data-end="54.75">That was my choice.</p>
+      <p data-start="54.95" data-end="55.55">He decided.</p>
+      <p data-start="55.83" data-end="56.67">It&#x27;s his fault.</p>
+      <p data-start="56.93" data-end="57.81">He should have known better.</p>
+      <p data-start="58.33" data-end="59.97">There&#x27;s just one small problem.</p>
+      <p data-start="60.59" data-end="63.33">Nobody can show exactly where this free will is located.</p>
+
+      </section>
+    <div class="chain">
+    <section class="part-piece" id="p1">
+      <div class="part-num" aria-hidden="true"><span class="dot"></span><span class="num-text">01</span></div>
+      <div class="part-body">      <h2 class="part-title" data-start="66.00" data-end="67.18">Part One — The Universe Works Suspiciously Well</h2>
+        <p data-start="67.18" data-end="69.02">The universe works suspiciously well.</p>
+
+        <p data-start="69.26" data-end="71.54">If you push a cup off a table, the cup falls.</p>
+
+        <p data-start="72.18" data-end="77.84">If you know its mass, height, force, air resistance, and a few other things, you can predict pretty well what will happen.</p>
+
+        <p data-start="78.38" data-end="80.10">Planets don&#x27;t hold a morning meeting either.</p>
+
+        <p data-start="80.48" data-end="82.66">Hmm, I think I&#x27;ll change my orbit today.</p>
+
+        <p data-start="83.48" data-end="85.48">Stars don&#x27;t choose whether to begin fusion.</p>
+
+        <p data-start="85.88" data-end="88.82">An atom doesn&#x27;t have an existential crisis before a chemical reaction.</p>
+
+        <p data-start="88.82" data-end="92.36">The physical world looks as if events result from other events.</p>
+
+        <p data-start="92.88" data-end="93.28">Cause.</p>
+
+        <p data-start="93.54" data-end="94.00">Effect.</p>
+
+        <p data-start="94.38" data-end="94.90">Cause effect.</p>
+
+        <p data-start="95.32" data-end="96.30">And then a human appears.</p>
+
+        <p data-start="96.74" data-end="100.68">The human says, yes, yes, everything has a cause, but I happen to be the exception.</p>
+
+        <p data-start="101.52" data-end="102.40">All right, why?</p>
+      </div>
+      </section>
+    <section class="part-piece" id="p2">
+      <div class="part-num" aria-hidden="true"><span class="dot"></span><span class="num-text">02</span></div>
+      <div class="part-body">      <h2 class="part-title" data-start="102.96" data-end="103.88">Part Two — Where Did Your Decision Come From?</h2>
+        <p data-start="103.88" data-end="105.22">Where did your decision come from?</p>
+
+        <p data-start="105.68" data-end="108.16">Let&#x27;s say someone asks, pizza or sushi?</p>
+
+        <p data-start="108.62" data-end="109.48">You choose sushi.</p>
+
+        <p data-start="109.84" data-end="110.06">Why?</p>
+
+        <p data-start="110.42" data-end="111.46">Because you like it.</p>
+
+        <p data-start="111.66" data-end="112.62">Why do you like it?</p>
+
+        <p data-start="112.88" data-end="115.26">Maybe you&#x27;ve eaten it before and had a good experience.</p>
+
+        <p data-start="115.92" data-end="117.74">Maybe the taste suits your brain.</p>
+
+        <p data-start="117.74" data-end="120.62">Maybe today you don&#x27;t feel like eating something heavy.</p>
+
+        <p data-start="121.08" data-end="123.30">Maybe you saw an ad for sushi an hour earlier.</p>
+
+        <p data-start="123.82" data-end="126.44">Maybe you have a memory connected to a particular restaurant.</p>
+
+        <p data-start="127.22" data-end="129.62">Every answer leads to an earlier cause.</p>
+
+        <p data-start="129.94" data-end="133.66">So we try to reach the place where we finally find pure free will.</p>
+
+        <p data-start="134.30" data-end="138.40">Something like, you can see the code in our conversation history.</p>
+
+        <div class="code-card">
+          <div class="code-card__bar">
+            <div class="code-card__dots"><span></span><span></span><span></span></div>
+            <span class="code-card__label">free_will.c</span>
+          </div>
+          <pre><code><span class="tok-kw">if</span> human<span class="tok-punct">.</span>has_free_will <span class="tok-punct">{</span>
+    decision <span class="tok-punct">=</span> <span class="tok-q">???</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span></code></pre>
+          <p class="code-card__caption">// what fills this in?</p>
+        </div>
+
+        <p data-start="138.74" data-end="139.26">Exactly.</p>
+
+        <p data-start="139.74" data-end="141.92">What is under those three question marks?</p>
+
+        <p data-start="142.50" data-end="146.14">If the decision comes from your character, your character has causes.</p>
+
+        <p data-start="146.14" data-end="149.18">If it comes from your memories, memories have causes.</p>
+
+        <p data-start="149.68" data-end="152.96">If it comes from your values, your values came from somewhere too.</p>
+
+        <p data-start="153.70" data-end="157.76">If it comes from the workings of your brain, the brain is a physical object.</p>
+
+        <p data-start="158.36" data-end="164.42">And suddenly free will starts to look a bit like an API that everyone calls, but nobody has ever seen the back end.</p>
+      </div>
+      </section>
+    <section class="part-piece" id="p3">
+      <div class="part-num" aria-hidden="true"><span class="dot"></span><span class="num-text">03</span></div>
+      <div class="part-body">      <h2 class="part-title" data-start="165.68" data-end="167.14">Part Three — “What About Randomness?”</h2>
+        <p data-start="167.14" data-end="168.40">What about randomness?</p>
+
+        <p data-start="168.78" data-end="170.82">And this is where a rescue often appears.</p>
+
+        <p data-start="171.60" data-end="171.92">Ha!</p>
+
+        <p data-start="172.14" data-end="173.20">But quantum physics!</p>
+
+        <p data-start="173.82" data-end="176.06">The world isn&#x27;t completely deterministic.</p>
+
+        <p data-start="176.14" data-end="177.00">Possible.</p>
+
+        <p data-start="177.50" data-end="180.38">Except randomness doesn&#x27;t help at all.</p>
+
+        <p data-start="180.90" data-end="188.34">If you are facing a choice, A or B and some quantum process in your brain randomly causes you to choose B, then where are you in that?</p>
+
+        <p data-start="188.62" data-end="190.52">A roll of the dice is not freedom.</p>
+
+        <p data-start="191.00" data-end="194.00">If my decisions are completely determined, we have a problem.</p>
+
+        <p data-start="194.70" data-end="197.76">If my decisions are partly random, we still have a problem.</p>
+
+        <p data-start="198.14" data-end="201.76">Because free will would have to be something other than, this had to happen.</p>
+
+        <p data-start="202.12" data-end="204.76">And something other than, it happened by chance.</p>
+
+        <p data-start="204.76" data-end="206.18">So what is it?</p>
+
+        <p data-start="206.46" data-end="208.78">And this is exactly where philosophy starts to hurt.</p>
+      </div>
+      </section>
+    <section class="part-piece" id="p4">
+      <div class="part-num" aria-hidden="true"><span class="dot"></span><span class="num-text">04</span></div>
+      <div class="part-body">      <h2 class="part-title" data-start="209.60" data-end="210.74">Part Four — The Most Unsettling Experiment</h2>
+        <p data-start="210.74" data-end="212.46">The most unsettling experiment.</p>
+
+        <p data-start="213.10" data-end="215.06">Imagine a perfect copy of your brain.</p>
+
+        <p data-start="215.56" data-end="216.64">Not a magical one.</p>
+
+        <p data-start="216.92" data-end="218.78">Just an incredibly accurate model.</p>
+
+        <p data-start="219.32" data-end="229.64">It knows your memories, your character, your preferences, what you&#x27;re afraid of, how you react to provocation, how long you think things over, how often you do something just to prove someone wrong.</p>
+
+        <p data-start="230.36" data-end="233.94">The model says, in 10 seconds you will raise your left hand.</p>
+
+        <p data-start="234.76" data-end="237.92">Naturally, you think, oh no, I&#x27;m not giving you that satisfaction.</p>
+
+        <p data-start="238.54" data-end="239.58">You raise your right hand.</p>
+
+        <p data-start="240.02" data-end="245.72">The model responds, I knew that after hearing the prediction, you would raise your right hand.</p>
+
+        <p data-start="246.70" data-end="249.06">And this is where things get really bad.</p>
+
+        <p data-start="249.36" data-end="257.52">Because if the prediction takes into account the fact that you learned the prediction, then even rebellion against the system can be part of the system.</p>
+
+        <p data-start="258.00" data-end="259.26">A bit like in Bandersnatch.</p>
+
+        <p data-start="259.82" data-end="261.08">You are given a choice.</p>
+
+        <p data-start="261.62" data-end="262.80">You feel in control.</p>
+
+        <p data-start="263.36" data-end="267.74">And later you realize that someone even predicted that you would try to break out of the script.</p>
+      </div>
+      </section>
+    <section class="part-piece" id="p5">
+      <div class="part-num" aria-hidden="true"><span class="dot"></span><span class="num-text">05</span></div>
+      <div class="part-body">      <h2 class="part-title" data-start="269.40" data-end="270.86">Part Five — Does That Mean That “I” Don’t Exist?</h2>
+        <p data-start="270.86" data-end="272.90">Does that mean that I don&#x27;t exist?</p>
+
+        <p data-start="273.38" data-end="275.30">And here it&#x27;s easy to fall into a trap.</p>
+
+        <p data-start="275.60" data-end="279.24">Because you can say, if everything has a cause, then I don&#x27;t do anything.</p>
+
+        <p data-start="279.64" data-end="281.10">The universe does everything for me.</p>
+
+        <p data-start="281.58" data-end="284.00">But wait, you are part of the universe too.</p>
+
+        <p data-start="284.38" data-end="285.44">That is very important.</p>
+
+        <p data-start="285.94" data-end="289.44">If a stone breaks a window, we don&#x27;t say, the stone didn&#x27;t do anything.</p>
+
+        <p data-start="289.70" data-end="291.06">It was just the laws of physics.</p>
+
+        <p data-start="291.06" data-end="294.42">The stone was part of the causal process.</p>
+
+        <p data-start="295.38" data-end="296.36">Your brain is too.</p>
+
+        <p data-start="296.78" data-end="297.66">Your thoughts too.</p>
+
+        <p data-start="298.08" data-end="298.74">Your arguments.</p>
+
+        <p data-start="299.12" data-end="299.66">Your plans.</p>
+
+        <p data-start="300.00" data-end="300.50">Your memories.</p>
+
+        <p data-start="301.22" data-end="307.14">The fact that you read a book today and change your mind tomorrow can also be a completely deterministic process.</p>
+
+        <p data-start="307.70" data-end="312.36">But you changed your mind because you read the book, thought through the arguments, and reached a conclusion.</p>
+
+        <p data-start="312.94" data-end="313.68">That is you.</p>
+
+        <p data-start="314.36" data-end="318.10">Maybe free will does not consist in your decisions having no causes.</p>
+
+        <p data-start="318.74" data-end="322.56">Maybe freedom consists in the fact that the decision comes from your reasons.</p>
+
+        <p data-start="323.10" data-end="324.92">Not because someone is holding a gun to your head.</p>
+
+        <p data-start="325.30" data-end="327.08">Not because someone took control of your body.</p>
+
+        <p data-start="327.62" data-end="331.36">But because you wanted something, considered something, and did something.</p>
+
+        <p data-start="331.78" data-end="333.76">This approach is called compatibilism.</p>
+
+        <p data-start="334.82" data-end="338.20">Determinism and free will do not have to be enemies.</p>
+      </div>
+      </section>
+    <section class="part-piece" id="p6">
+      <div class="part-num" aria-hidden="true"><span class="dot"></span><span class="num-text">06</span></div>
+      <div class="part-body">      <h2 class="part-title" data-start="339.06" data-end="340.46">Part Six — But Then God Appears</h2>
+        <p data-start="340.46" data-end="341.58">But then God appears.</p>
+
+        <p data-start="342.02" data-end="344.28">Alright, now it gets even more fun.</p>
+
+        <p data-start="344.94" data-end="347.64">Let&#x27;s assume for a moment the classical idea of God.</p>
+
+        <p data-start="347.64" data-end="349.10">God knows everything.</p>
+
+        <p data-start="349.86" data-end="351.10">He knows what you will do tomorrow.</p>
+
+        <p data-start="351.58" data-end="353.48">He knows what you will do 30 years from now.</p>
+
+        <p data-start="353.98" data-end="355.50">He knew it even before you were born.</p>
+
+        <p data-start="356.30" data-end="357.10">And now the question.</p>
+
+        <p data-start="357.70" data-end="360.18">Can you do something other than what God already knows?</p>
+
+        <p data-start="360.56" data-end="362.44">If yes, God was wrong.</p>
+
+        <p data-start="362.74" data-end="364.98">If no, did you really have a choice?</p>
+
+        <p data-start="365.40" data-end="372.60">This is one of those philosophical problems after which you can understand why Lucifer in pop culture complains about the whole system so often.</p>
+
+        <p data-start="372.98" data-end="374.74">Because imagine a rulebook like this.</p>
+
+        <p data-start="375.32" data-end="375.66">1.</p>
+
+        <p data-start="375.82" data-end="376.92">You create a human.</p>
+
+        <p data-start="376.92" data-end="377.46">2.</p>
+
+        <p data-start="377.82" data-end="378.74">You create their brain.</p>
+
+        <p data-start="379.18" data-end="379.46">3.</p>
+
+        <p data-start="379.60" data-end="380.80">You create the laws of physics.</p>
+
+        <p data-start="381.16" data-end="381.38">4.</p>
+
+        <p data-start="381.70" data-end="383.82">You know exactly how their life will unfold.</p>
+
+        <p data-start="384.42" data-end="384.86">5.</p>
+
+        <p data-start="385.06" data-end="387.30">You allow them to grow up under specific conditions.</p>
+
+        <p data-start="387.98" data-end="388.36">6.</p>
+
+        <p data-start="388.56" data-end="390.72">The human makes a predictable decision.</p>
+
+        <p data-start="391.26" data-end="392.32">You say, Aha!</p>
+
+        <p data-start="392.58" data-end="393.50">That was your choice.</p>
+
+        <p data-start="394.12" data-end="397.06">Well, the complaints department would have its hands full.</p>
+      </div>
+      </section>
+    <section class="part-piece" id="p7">
+      <div class="part-num" aria-hidden="true"><span class="dot"></span><span class="num-text">07</span></div>
+      <div class="part-body">      <h2 class="part-title" data-start="398.26" data-end="399.22">Part Seven — Maybe We’re Asking the Wrong Question</h2>
+        <p data-start="399.22" data-end="401.06">Maybe we&#x27;re asking the wrong question.</p>
+
+        <p data-start="402.08" data-end="404.52">Maybe the question, Do I have free will?</p>
+
+        <p data-start="404.62" data-end="406.22">is slightly badly constructed.</p>
+
+        <p data-start="406.78" data-end="410.76">Maybe it would be better to ask, What kind of freedom do I actually need?</p>
+
+        <p data-start="411.22" data-end="416.56">Do I need the ability to make a choice completely detached from my history, character, and brain?</p>
+
+        <p data-start="417.24" data-end="421.16">Honestly, that kind of decision would sound more like madness than freedom.</p>
+
+        <p data-start="421.96" data-end="425.04">If you love your family, you want that love to influence your decisions.</p>
+
+        <p data-start="425.74" data-end="429.74">If you learned from your mistakes, you want those mistakes to influence your future decisions.</p>
+
+        <p data-start="430.18" data-end="433.52">If you have values, you want to act according to them.</p>
+
+        <p data-start="433.52" data-end="441.36">So paradoxically, if your decisions didn&#x27;t come from you, only then could we say that they weren&#x27;t really yours.</p>
+      </div>
+      </section>
+    <section class="part-piece" id="p8">
+      <div class="part-num" aria-hidden="true"><span class="dot"></span><span class="num-text">08</span></div>
+      <div class="part-body">      <h2 class="part-title" data-start="441.94" data-end="443.20">Part Eight — The Strangest Possible Answer</h2>
+        <p data-start="443.20" data-end="445.06">The strangest possible answer.</p>
+
+        <p data-start="445.54" data-end="447.66">So maybe the answer looks like this.</p>
+
+        <p data-start="447.96" data-end="452.02">You are not a magical little spirit sitting outside physics and pulling on neurons.</p>
+
+        <p data-start="452.44" data-end="454.30">You are not a passive passenger either.</p>
+
+        <p data-start="454.76" data-end="466.36">You are a process, a system that observes the world, remembers, simulates the future, feels, compares possibilities, makes a decision, and then influences the rest of the universe.</p>
+
+        <p data-start="467.04" data-end="472.18">Maybe our biggest misunderstanding is that we are looking for the place where determinism ends and I begins.</p>
+
+        <p data-start="472.74" data-end="475.18">And maybe there is no such place.</p>
+
+        <p data-start="475.44" data-end="477.92">Because you are a fragment of determinism.</p>
+
+        <p data-start="478.34" data-end="482.50">A fragment of the universe capable of asking the question, could I have done otherwise?</p>
+
+        <p data-start="483.34" data-end="485.18">And that is, by the way, pretty extraordinary.</p>
+      </div>
+      </section>
+    </div>
+    <section class="outro-piece">
+      <p data-start="490.00" data-end="491.26">So do we have free will?</p>
+      <p data-start="491.64" data-end="492.38">I don&#x27;t know.</p>
+      <p data-start="492.74" data-end="493.92">Philosophers don&#x27;t know either.</p>
+      <p data-start="494.70" data-end="495.74">Neuroscientists don&#x27;t know.</p>
+      <p data-start="495.74" data-end="497.66">Physicists haven&#x27;t solved the problem.</p>
+      <p data-start="498.00" data-end="500.52">Theologians have been arguing about it for a very long time.</p>
+      <p data-start="500.98" data-end="503.26">But maybe the best definition is simpler.</p>
+      <p data-start="503.84" data-end="508.02">Free will is a function we use every day, even though nobody can find its implementation.</p>
+      <p data-start="508.74" data-end="509.54">Maybe it isn&#x27;t there.</p>
+      <p data-start="509.96" data-end="511.70">Maybe we&#x27;re looking for it in the wrong way.</p>
+      <p data-start="512.16" data-end="516.00">Or maybe the very attempt to find the answer was inevitable from the beginning.</p>
+      <p data-start="516.92" data-end="518.96">Either way, thanks for listening.</p>
+      <p data-start="519.90" data-end="523.66">Although, if determinism is true, then I guess you didn&#x27;t have a choice.</p>
+
+      </section>
+  </main>
+  <footer class="closure">
+    <p>The 2:37pm coffee question, the model that knew your hand &mdash; and a function nobody has ever found in the code.</p>
+  </footer>
+  <script>
+const readToggle=document.querySelector("[data-read-toggle]");
+const readLabel=document.querySelector("[data-read-label]");
+const audio=document.getElementById("audio");
+const segments=[...document.querySelectorAll("main [data-start]")];
+let timings=[],activeSegment,pendingStart;
+const clear=()=>{activeSegment?.classList.remove("is-reading");activeSegment=null};
+const build=()=>{timings=segments.map(s=>({seg:s,start:Number(s.dataset.start),end:Number(s.dataset.end)}));
+if(!timings.every(t=>Number.isFinite(t.start)&&Number.isFinite(t.end)&&t.end>t.start))timings=[]};
+const sync=()=>{if(!timings.length)build();
+const s=timings.find(t=>audio.currentTime>=t.start&&audio.currentTime<t.end)?.seg;
+if(s===activeSegment)return;clear();if(s){s.classList.add("is-reading");activeSegment=s}};
+const reset=()=>{audio.currentTime=0;clear();readToggle.setAttribute("aria-pressed","false");readLabel.textContent="Read Aloud"};
+const play=()=>audio.play().then(()=>{readToggle.setAttribute("aria-pressed","true");readLabel.textContent="Stop"}).catch(reset);
+const seek=s=>{const start=Number(s.dataset.start);if(!Number.isFinite(start))return;pendingStart=start;
+if(audio.readyState<1){audio.addEventListener("loadedmetadata",()=>{if(pendingStart==null)return;
+const n=pendingStart;pendingStart=null;audio.currentTime=n;sync();play()},{once:true});audio.load();return}
+pendingStart=null;audio.currentTime=start;sync();play()};
+readToggle.addEventListener("click",()=>{if(readToggle.getAttribute("aria-pressed")==="true"){audio.pause();reset();return}play()});
+segments.forEach(s=>s.tabIndex=0);
+const main=document.querySelector("main");
+main.addEventListener("click",e=>{const s=e.target.closest("[data-start]");if(s)seek(s)});
+main.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const s=e.target.closest("[data-start]");if(!s)return;e.preventDefault();seek(s)});
+audio.addEventListener("loadedmetadata",build);
+audio.addEventListener("timeupdate",sync);
+audio.addEventListener("ended",reset);
+
+/* ---- scrub bar ---- */
+const progress=document.getElementById("audioProgress");
+const fill=document.getElementById("audioFill");
+const curTimeEl=document.getElementById("curTime");
+const totalTimeEl=document.getElementById("totalTime");
+const fmt=t=>{if(!Number.isFinite(t)||t<0)t=0;const m=Math.floor(t/60);const s=Math.floor(t%60);
+return m+":"+String(s).padStart(2,"0")};
+const updateProgress=()=>{const d=audio.duration;const pct=(d&&Number.isFinite(d))?(audio.currentTime/d)*100:0;
+fill.style.width=pct+"%";progress.setAttribute("aria-valuenow",Math.round(pct));
+curTimeEl.textContent=fmt(audio.currentTime);if(d&&Number.isFinite(d))totalTimeEl.textContent=fmt(d)};
+const scrubToClientX=x=>{const r=progress.getBoundingClientRect();const ratio=Math.min(1,Math.max(0,(x-r.left)/r.width));
+const d=audio.duration;if(d&&Number.isFinite(d)){audio.currentTime=ratio*d;sync();updateProgress()}};
+progress.addEventListener("click",e=>scrubToClientX(e.clientX));
+progress.addEventListener("keydown",e=>{
+if(e.key==="ArrowRight"){audio.currentTime=Math.min((audio.duration||0),audio.currentTime+5);sync();updateProgress();e.preventDefault()}
+else if(e.key==="ArrowLeft"){audio.currentTime=Math.max(0,audio.currentTime-5);sync();updateProgress();e.preventDefault()}
+});
+audio.addEventListener("timeupdate",updateProgress);
+audio.addEventListener("loadedmetadata",updateProgress);
+audio.addEventListener("durationchange",updateProgress);
+</script>
+</body>
+</html>
