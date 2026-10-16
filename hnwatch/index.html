@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>hn.watch bookmarklet</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 3rem 1.5rem;
+      background: #f7f5ef;
+      color: #26251f;
+      font: 1rem/1.6 system-ui, sans-serif;
+    }
+    main { width: 100%; max-width: 33rem; }
+    .wordmark { font-weight: 700; letter-spacing: -.04em; }
+    .wordmark span { color: #b34116; }
+    h1 {
+      margin: 3rem 0 1rem;
+      font-size: clamp(2.25rem, 7vw, 3.5rem);
+      line-height: 1.1;
+      letter-spacing: -.055em;
+      font-weight: 600;
+    }
+    p { margin: 0; color: #605e54; }
+    .bookmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin: 2rem 0 .75rem;
+      padding: .8rem 1.25rem;
+      border: 1px solid #a63c12;
+      border-radius: .3rem;
+      background: #b34116;
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: grab;
+    }
+    .bookmark:hover { background: #96340f; }
+    .bookmark:active { cursor: grabbing; }
+    .bookmark:focus-visible { outline: 3px solid #26251f; outline-offset: 4px; }
+    .hint { font-size: .85rem; }
+    .instructions { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #d6d2c6; }
+    .example { margin-top: 1rem; font: .8rem/1.8 ui-monospace, monospace; overflow-wrap: anywhere; }
+    .destination { color: #26251f; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="wordmark">hn<span>.</span>watch</div>
+    <h1>Open HN threads<br>on hn.watch.</h1>
+    <p>Drag this link to your browser's bookmarks bar.</p>
+    <a class="bookmark" draggable="true" title="Drag to your bookmarks bar" href="javascript:(()=>{const u=new URL(location.href),id=u.searchParams.get('id');if(u.hostname==='news.ycombinator.com'&amp;&amp;u.pathname==='/item'&amp;&amp;/^\d+$/.test(id||''))window.open('https://hn.watch/?item='+id,'_blank','noopener');else alert('Open a Hacker News item first.');})();">Watch on hn.watch <span aria-hidden="true">↗</span></a>
+    <p class="hint">Drag it, don't click it here. No extension needed.</p>
+    <div class="instructions">
+      <p>Then open a Hacker News item and click the bookmark.<br>The same thread opens on hn.watch in a new tab.</p>
+      <p class="example">news.ycombinator.com/item?id=50118828<br><span aria-hidden="true">↓</span><br><span class="destination">hn.watch/?item=50118828</span></p>
+    </div>
+  </main>
+</body>
+</html>

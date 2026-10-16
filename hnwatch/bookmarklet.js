@@ -1,0 +1,1 @@
+javascript:(()=>{const u=new URL(location.href),id=u.searchParams.get('id');if(u.hostname==='news.ycombinator.com'&&u.pathname==='/item'&&/^\d+$/.test(id||''))window.open('https://hn.watch/?item='+id,'_blank','noopener');else alert('Open a Hacker News item first.');})();
