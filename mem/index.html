@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Missing Syllabus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f3f6fb; --grid:#d5deec; --ink:#16233f; --muted:#52607c;
+  --card:#ffffff; --hl:#ffe45c; --margin:#e0524b; --ok:#1f7a4d;
+  --head:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--paper:#101829;--grid:#1d2a44;--ink:#eef2fb;--muted:#a3b0cc;--card:#18233b;--hl:#8a7a12;--margin:#ff7a72;--ok:#58d492}
+}
+:root[data-theme="dark"]{--paper:#101829;--grid:#1d2a44;--ink:#eef2fb;--muted:#a3b0cc;--card:#18233b;--hl:#8a7a12;--margin:#ff7a72;--ok:#58d492}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background-color:var(--paper);color:var(--ink);font:18px/1.6 var(--body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px 80px;border-left:3px solid var(--margin);background:linear-gradient(90deg,var(--paper) 0,var(--paper) 100%);}
+@media(max-width:900px){.wrap{border-left:0}}
+header{padding:56px 0 28px}
+h1{font:800 clamp(2.4rem,8vw,4.6rem)/1 var(--head);margin:0 0 16px;letter-spacing:-.02em}
+h1 span{background:linear-gradient(transparent 55%,var(--hl) 55%);padding:0 .1em}
+.lede{max-width:34em;color:var(--muted);font-size:1.15rem;margin:0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);padding:12px 0;border-bottom:2px solid var(--ink);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:700 .95rem var(--body);border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.chip:focus-visible,summary:focus-visible,.done:focus-visible{outline:3px solid var(--margin);outline-offset:2px}
+.prog{margin-left:auto;font-weight:700;color:var(--muted);font-size:.95rem}
+.list{margin:28px 0 0;display:grid;gap:14px}
+details{background:var(--card);border:2px solid var(--ink);border-radius:6px 18px 6px 18px}
+details[open]{box-shadow:6px 6px 0 var(--ink)}
+summary{cursor:pointer;list-style:none;padding:16px 18px;display:flex;gap:14px;align-items:center}
+summary::-webkit-details-marker{display:none}
+.ic{font-size:1.8rem;flex:none;width:2.4rem;text-align:center}
+.t{font:700 1.25rem/1.25 var(--head);flex:1}
+.tag{font-size:.85rem;color:var(--muted);display:block;font-family:var(--body);font-weight:400;margin-top:2px}
+.chev{transition:transform .2s;flex:none}
+details[open] .chev{transform:rotate(90deg)}
+.body{padding:0 18px 18px 18px;margin-left:3.3rem}
+@media(max-width:600px){.body{margin-left:0}}
+.body p{margin:.2em 0 .8em}
+.body ol{margin:0 0 1em;padding-left:1.3em}
+.body li{margin:.35em 0}
+.why{background:var(--hl);color:#16233f;padding:10px 14px;border-radius:4px;font-size:.98rem}
+:root[data-theme="dark"] .why,:root:not([data-theme="light"]) .why{color:inherit}
+.done{margin-top:14px;font:700 .95rem var(--body);border:2px solid var(--ok);color:var(--ok);background:transparent;border-radius:999px;padding:6px 14px;cursor:pointer}
+.done[aria-pressed="true"]{background:var(--ok);color:var(--paper)}
+.empty{color:var(--muted)}
+footer{margin-top:48px;color:var(--muted);font-size:.95rem}
+@media(prefers-reduced-motion:reduce){.chev{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>The <span>Missing</span> Syllabus</h1>
+  <p class="lede">Small lessons about life that school forgot. Open one, learn it in a minute, tick it off. No one will judge you for asking.</p>
+</header>
+<div class="bar" id="bar" role="group" aria-label="Filter lessons"></div>
+<main class="list" id="list"></main>
+<footer>Short guides for everyday life, not professional advice. For health, money or legal problems, ask a doctor, advisor or lawyer.</footer>
+</div>
+<script>
+var L=[
+{c:"Body",i:"🚽",t:"How to poop properly",s:"The famous footstool trick",
+ st:["Put a small stool under your feet so your knees are higher than your hips.","Lean forward and rest your elbows on your knees.","Breathe slowly and keep your belly soft.","Don’t push hard. If nothing comes, get up and try later.","Stay under 10 minutes. Leave the phone outside."],
+ w:"Raised knees straighten the bend in your colon, so it takes less effort. Fiber, water and walking help too."},
+{c:"Body",i:"🪥",t:"How to brush your teeth",s:"Most people do it too fast",
+ st:["Use a soft brush and fluoride toothpaste.","Brush gently for a full 2 minutes, with small circles at the gum line.","Spit, but don’t rinse with water. The toothpaste keeps working.","Floss once a day.","Change your brush every 3 months."],
+ w:"Hard scrubbing wears away gums. Gentle and slow protects them."},
+{c:"Body",i:"😴",t:"How to sleep better",s:"Habits beat tricks",
+ st:["Wake up at the same time every day, even on weekends.","Keep the room dark, cool and quiet.","Stop caffeine about 8 hours before bed.","Dim the lights and put screens away for the last hour.","If you can’t sleep after 20 minutes, get up and do something calm."],
+ w:"Your body clock loves routine. A fixed wake-up time is the strongest lever."},
+{c:"Money",i:"🏦",t:"Pay yourself first",s:"Saving without willpower",
+ st:["Pick a small amount, even 5% of your income.","Set an automatic transfer to a savings account for the day you get paid.","Live on what is left.","Raise the amount a little each time your income goes up."],
+ w:"Money you never see is money you don’t spend."},
+{c:"Money",i:"💳",t:"How credit cards really work",s:"Don’t pay interest",
+ st:["Pay the full statement balance every month.","Never pay only the minimum. Interest grows fast.","Set up automatic full payment so you never forget.","If you can’t pay in full, stop using the card until you can."],
+ w:"Paid in full each month, a card is free. Carried over, it is very expensive."},
+{c:"Money",i:"🛟",t:"Build an emergency fund",s:"Your cushion for bad surprises",
+ st:["Add up your monthly must-pay costs: rent, food, bills.","Aim first for one month saved, then three.","Keep it in an easy-access savings account, separate from daily money.","Use it only for real emergencies, then refill it."],
+ w:"A broken laptop or lost job is a problem, not a disaster, when you have a cushion."},
+{c:"Home",i:"🧪",t:"Never mix cleaning products",s:"A safety lesson",
+ st:["Never mix bleach with ammonia, vinegar or other cleaners. It makes toxic gas.","Use one product at a time and rinse between them.","Open a window while cleaning.","Read the label, and keep products in their original bottles."],
+ w:"Many accidents happen when people try to make a “stronger” cleaner."},
+{c:"Home",i:"🔧",t:"Know your shut-off points",s:"Do this before something breaks",
+ st:["Find the main water valve and turn it once to see how it works.","Find the fuse box or circuit breaker and learn which switch is which.","Find the gas shut-off, if you have gas.","Write the locations on a note and keep it somewhere easy."],
+ w:"When a pipe bursts, speed matters. You don’t want to search in a panic."},
+{c:"Home",i:"🍚",t:"Store leftovers safely",s:"Avoid food poisoning",
+ st:["Put leftovers in the fridge within 2 hours of cooking.","Cool rice quickly and eat it within a day.","Reheat until steaming hot all the way through.","When in doubt, throw it out."],
+ w:"Cooked rice can grow bacteria that survive reheating, so cooling fast is the key."},
+{c:"Mind",i:"🙅",t:"How to say no",s:"Kindly and without a long excuse",
+ st:["Pause. You don’t have to answer right away.","Say it short: “Thanks for asking, but I can’t this time.”","Skip the long explanation. Excuses invite arguments.","Offer an alternative only if you really want to."],
+ w:"A clear, polite no protects your time and is respectful to the other person."},
+{c:"Mind",i:"🧠",t:"How to study so it sticks",s:"Rereading doesn’t work",
+ st:["Close the book and try to recall what you read.","Write down or say the answer from memory.","Check what you missed and repeat later.","Spread sessions over several days instead of one long night."],
+ w:"Pulling information out of your head is what builds memory. Rereading only feels productive."},
+{c:"Mind",i:"💬",t:"Name your feelings",s:"A simple tool for stress",
+ st:["Stop and ask: what am I feeling right now?","Pick a specific word: nervous, disappointed, tired, lonely.","Say it out loud or write it down.","Then choose one small action that fits the feeling."],
+ w:"Putting a feeling into words often makes it feel smaller. If feelings stay heavy for weeks, talk to a professional."},
+{c:"Work",i:"✉️",t:"Write an email people answer",s:"Ask first, explain after",
+ st:["Write a clear subject line about the topic.","Put your request in the first sentence.","Add only the details they need, in short lines.","End with what you need and by when."],
+ w:"People read the top and skim the rest. Make the top count."},
+{c:"Work",i:"💼",t:"Ask for a raise",s:"Yes, you can ask",
+ st:["Check typical pay for your role and city.","List what you achieved in the last year.","Ask for a meeting. Say a number or range, a bit above what you hope for.","Stay calm and listen. If it’s a no, ask what would change it."],
+ w:"If you never ask, the answer is always no."}
+];
+var cats=["All"].concat(L.map(function(x){return x.c}).filter(function(v,i,a){return a.indexOf(v)===i}));
+var cur="All",done={};
+try{done=JSON.parse(localStorage.getItem("syllabus-done")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("syllabus-done",JSON.stringify(done))}catch(e){}}
+var bar=document.getElementById("bar"),list=document.getElementById("list");
+function render(){
+  bar.innerHTML="";
+  cats.forEach(function(c){var b=document.createElement("button");b.className="chip";b.textContent=c;b.setAttribute("aria-pressed",c===cur);b.onclick=function(){cur=c;render()};bar.appendChild(b)});
+  var n=L.filter(function(x){return done[x.t]}).length,p=document.createElement("span");p.className="prog";p.textContent=n+" of "+L.length+" learned";bar.appendChild(p);
+  var open={};list.querySelectorAll("details[open]").forEach(function(d){open[d.dataset.k]=1});
+  list.innerHTML="";
+  var items=L.filter(function(x){return cur==="All"||x.c===cur});
+  items.forEach(function(x){
+    var d=document.createElement("details");d.dataset.k=x.t;if(open[x.t])d.open=true;
+    d.innerHTML='<summary><span class="ic" aria-hidden="true">'+x.i+'</span><span class="t">'+x.t+(done[x.t]?' ✔':'')+'<span class="tag">'+x.c+': '+x.s+'</span></span><span class="chev" aria-hidden="true">›</span></summary><div class="body"><ol>'+x.st.map(function(s){return"<li>"+s+"</li>"}).join("")+'</ol><p class="why">'+x.w+'</p></div>';
+    var btn=document.createElement("button");btn.className="done";btn.setAttribute("aria-pressed",!!done[x.t]);btn.textContent=done[x.t]?"Learned ✔":"Mark as learned";
+    btn.onclick=function(){done[x.t]=!done[x.t];save();render()};
+    d.querySelector(".body").appendChild(btn);list.appendChild(d);
+  });
+}
+render();
+</script>
+</body>
+</html>
